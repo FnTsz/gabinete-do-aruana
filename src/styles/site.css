@@ -234,8 +234,8 @@ main { padding: var(--esp-6) 0 var(--esp-8); }
 
 .ficha-figura { margin: 0 0 var(--esp-4); }
 .ficha-imagem {
-  display: block; width: 100%; height: auto; aspect-ratio: 4 / 3;
-  object-fit: cover; border-radius: var(--raio-2);
+  display: block; width: 100%; height: auto;
+  border-radius: var(--raio-2);
   background: var(--cor-superficie-2); margin-bottom: var(--esp-2);
 }
 .ficha-credito {
