@@ -1,0 +1,97 @@
+---
+// Página de uma edição semanal: índice dos 5 textos + os textos, na ordem
+// medicina atual, curiosidade médica, filosofia da medicina.
+import Base from "../../layouts/Base.astro";
+import {
+  edicoesSemanais,
+  textosSemanaisDe,
+  ordemCategoriaSemanal,
+  rotuloCategoria,
+} from "../../lib/conteudo";
+import { href, dataLonga } from "../../lib/site";
+
+export async function getStaticPaths() {
+  const semanais = await edicoesSemanais();
+  return semanais.map((e) => ({ params: { data: e.data.data }, props: { edicao: e } }));
+}
+
+const { edicao } = Astro.props;
+const d = edicao.data;
+const textos = await textosSemanaisDe(d.data, d.textos);
+
+// Ordena pela categoria editorial.
+const ordenados = [...textos].sort(
+  (a: any, b: any) =>
+    ordemCategoriaSemanal.indexOf(a.categoria) -
+    ordemCategoriaSemanal.indexOf(b.categoria)
+);
+---
+
+<Base titulo={`Sinapse · ${d.data}`} descricao={d.resumo} secao="semanal" dataTopo={d.data}>
+  {
+    d.exemplo && (
+      <p class="aviso-exemplo">
+        ⚠️ Conteúdo de exemplo — será substituído pela primeira edição real.
+      </p>
+    )
+  }
+
+  <p class="voltar"><a href={href("/")}>← Início</a></p>
+  <div class="sinapse-marca">
+    <img class="logo-claro" src={href("/marca/sinapse.svg")} alt="Sinapse — edição semanal do Gabinete do Aruanã" width="320" height="144" />
+    <img class="logo-escuro" src={href("/marca/sinapse-escuro.svg")} alt="Sinapse — edição semanal do Gabinete do Aruanã" width="320" height="144" />
+  </div>
+  <p class="pagina-data mono">Edição semanal · {d.periodo ?? dataLonga(d.data)}</p>
+  <h1 class="pagina-titulo">{d.titulo}</h1>
+  {d.resumo && <p style="color:var(--cor-texto-2);max-width:var(--medida-leitura)">{d.resumo}</p>}
+
+  {
+    ordenados.length > 0 ? (
+      <>
+        <div class="cartao-semanal" style="margin:var(--esp-6) 0">
+          <span class="versalete">Os cinco textos</span>
+          <ol class="indice-semanal">
+            {ordenados.map((t: any, i: number) => (
+              <li>
+                <a href={`#texto-${i + 1}`}>
+                  {t.titulo}
+                  <span class="sub">
+                    {rotuloCategoria[t.categoria]}
+                    {t.tempoLeitura ? ` · ${t.tempoLeitura}` : ""}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        {ordenados.map((t: any, i: number) => (
+          <article class="semanal-texto" id={`texto-${i + 1}`}>
+            <span class="categoria">{rotuloCategoria[t.categoria]}</span>
+            <h2>{t.titulo}</h2>
+            {
+              [t.tituloOriginal, t.veiculo, t.dataPub, t.tipoEstudo].some(Boolean) && (
+                <p class="semanal-meta">
+                  {[t.tituloOriginal, t.veiculo, t.dataPub, t.tipoEstudo]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              )
+            }
+            {t.resumo && <p class="semanal-resumo">{t.resumo}</p>}
+            {t.corpo &&
+              t.corpo
+                .split(/\n\s*\n/)
+                .filter((par: string) => par.trim())
+                .map((par: string) => <p>{par.trim()}</p>)}
+            {t.fonte && (
+              <p class="fonte">Fonte: <a href={t.fonte}>{t.fonte}</a></p>
+            )}
+          </article>
+        ))}
+      </>
+    ) : (
+      <p class="arquivo-vazio">Esta edição ainda não tem textos.</p>
+    )
+  }
+</Base>

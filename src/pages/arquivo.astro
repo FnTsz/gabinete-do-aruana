@@ -1,0 +1,162 @@
+---
+// Arquivo: todas as edições por data, agrupadas por mês, com busca no navegador.
+// O índice de busca é gerado aqui no build e embutido como JSON; o filtro roda
+// no cliente, sem servidor.
+import Base from "../layouts/Base.astro";
+import {
+  edicoesDiarias,
+  edicoesSemanais,
+  fichasDe,
+  textosSemanaisDe,
+} from "../lib/conteudo";
+import { href, dataLonga, mesAno } from "../lib/site";
+
+const diarias = await edicoesDiarias();
+const semanais = await edicoesSemanais();
+
+type Item = {
+  tipo: "diaria" | "semanal";
+  data: string;
+  titulo: string;
+  resumo: string;
+  url: string;
+  busca: string; // texto achatado para a busca
+};
+
+const itens: Item[] = [];
+
+for (const e of diarias) {
+  const d = e.data;
+  const fichas = await fichasDe(d.data);
+  const termos = [
+    d.titulo,
+    d.resumo ?? "",
+    ...fichas.map((f) => `${f.nomePopular} ${f.nomeCientifico}`),
+    d.curiosidade?.titulo ?? "",
+    d.noticiaMundo?.titulo ?? "",
+    d.medicina?.titulo ?? "",
+  ].join(" ");
+  itens.push({
+    tipo: "diaria",
+    data: d.data,
+    titulo: d.titulo,
+    resumo: d.resumo ?? "",
+    url: href("/diario/" + d.data),
+    busca: termos.toLowerCase(),
+  });
+}
+
+for (const e of semanais) {
+  const d = e.data;
+  const textos = await textosSemanaisDe(d.data, d.textos);
+  const termos = [
+    d.titulo,
+    d.resumo ?? "",
+    ...textos.map((t: any) => t.titulo),
+  ].join(" ");
+  itens.push({
+    tipo: "semanal",
+    data: d.data,
+    titulo: d.titulo,
+    resumo: d.resumo ?? "",
+    url: href("/semanal/" + d.data),
+    busca: termos.toLowerCase(),
+  });
+}
+
+itens.sort((a, b) => b.data.localeCompare(a.data));
+
+// Agrupa por mês para a exibição.
+const grupos: { mes: string; itens: Item[] }[] = [];
+for (const it of itens) {
+  const mes = mesAno(it.data);
+  const g = grupos.find((x) => x.mes === mes);
+  if (g) g.itens.push(it);
+  else grupos.push({ mes, itens: [it] });
+}
+---
+
+<Base titulo="Arquivo" descricao="Todas as edições por data, com busca." secao="arquivo">
+  <h1 class="pagina-titulo">Arquivo</h1>
+  <p style="color:var(--cor-texto-2)">Todas as edições, da mais recente para a mais antiga.</p>
+
+  <div class="busca-wrap">
+    <label class="versalete" for="busca" style="display:block;margin-bottom:var(--esp-2)">Buscar</label>
+    <input
+      class="busca-input"
+      id="busca"
+      type="search"
+      placeholder="Buscar por título, bicho, tema…"
+      autocomplete="off"
+    />
+    <p class="busca-status" id="buscaStatus" role="status" aria-live="polite"></p>
+  </div>
+
+  <div id="listaArquivo">
+    {
+      grupos.length > 0 ? (
+        grupos.map((g) => (
+          <section class="arquivo-mes" data-mes>
+            <span class="versalete">{g.mes}</span>
+            <ul class="arquivo-lista">
+              {g.itens.map((it) => (
+                <li class="arquivo-item" data-busca={it.busca} data-titulo={it.titulo.toLowerCase()}>
+                  <span class="data-mono">
+                    {dataLonga(it.data)} · {it.tipo === "diaria" ? "diária" : "semanal"}
+                  </span>
+                  <a href={it.url}>{it.titulo}</a>
+                  {it.resumo && <span class="desc">{it.resumo}</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      ) : (
+        <p class="arquivo-vazio">Ainda não há edições publicadas.</p>
+      )
+    }
+  </div>
+
+  <p class="arquivo-vazio" id="semResultado" hidden>Nada encontrado para essa busca.</p>
+
+  <script is:inline>
+    (function () {
+      var input = document.getElementById("busca");
+      var status = document.getElementById("buscaStatus");
+      var semResultado = document.getElementById("semResultado");
+      if (!input) return;
+      var itens = Array.prototype.slice.call(document.querySelectorAll(".arquivo-item"));
+      var meses = Array.prototype.slice.call(document.querySelectorAll("[data-mes]"));
+
+      var reAcentos = new RegExp("[\\u0300-\\u036f]", "g");
+      function normalizar(s) {
+        return (s || "").normalize("NFD").replace(reAcentos, "").toLowerCase();
+      }
+
+      function filtrar() {
+        var q = normalizar(input.value.trim());
+        var achou = 0;
+        itens.forEach(function (li) {
+          var alvo = normalizar(li.getAttribute("data-busca") + " " + li.getAttribute("data-titulo"));
+          var ok = q === "" || alvo.indexOf(q) !== -1;
+          li.hidden = !ok;
+          if (ok) achou++;
+        });
+        // Esconde meses que ficaram sem itens visíveis.
+        meses.forEach(function (sec) {
+          var visiveis = sec.querySelectorAll(".arquivo-item:not([hidden])").length;
+          sec.hidden = visiveis === 0;
+        });
+        if (q === "") {
+          status.textContent = "";
+          semResultado.hidden = true;
+        } else {
+          status.textContent = achou + (achou === 1 ? " edição" : " edições") + " encontrada" + (achou === 1 ? "" : "s") + ".";
+          semResultado.hidden = achou !== 0;
+        }
+      }
+
+      input.addEventListener("input", filtrar);
+    })();
+  </script>
+</Base>

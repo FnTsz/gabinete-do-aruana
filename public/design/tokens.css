@@ -1,0 +1,238 @@
+/* ==========================================================================
+   Gabinete do Aruanã — tokens de design
+   --------------------------------------------------------------------------
+   Variáveis CSS do site. Carregue este arquivo antes do resto do CSS:
+       <link rel="stylesheet" href="/design/tokens.css">
+
+   Organização:
+     1. Cores base (paleta crua, não usar direto nos componentes)
+     2. Tema claro  (:root)
+     3. Tema escuro ([data-theme="dark"] e prefers-color-scheme)
+     4. Tipografia, espaçamentos, raios, sombras, bordas
+     5. Tokens por tipo de ficha (animal / peixe / dinossauro)
+
+   Regra: componentes usam SEMPRE os tokens semânticos (--cor-texto,
+   --cor-fundo, etc.), nunca a paleta crua. Assim trocar tema é só trocar
+   os semânticos.
+   ========================================================================== */
+
+:root {
+  /* ----- 1. Paleta crua ------------------------------------------------- */
+  /* Papel e tinta: base do "caderno de campo" */
+  --papel-00: #faf6ee;  /* creme mais claro, fundo da página */
+  --papel-10: #f3ece0;  /* creme dos cartões */
+  --papel-20: #e8dfce;  /* linhas/bordas suaves no claro */
+  --papel-30: #d8ccb4;  /* borda mais marcada */
+
+  --tinta-90: #241f1a;  /* quase preto, tom marrom — texto principal */
+  --tinta-70: #4a4038;  /* texto secundário */
+  --tinta-50: #726757;  /* texto terciário / legendas */
+
+  /* Noite: base do tema escuro */
+  --noite-00: #15130f;  /* fundo da página no escuro */
+  --noite-10: #1e1b16;  /* cartões no escuro */
+  --noite-20: #2a251e;  /* bordas suaves no escuro */
+  --noite-30: #3a332a;  /* borda mais marcada no escuro */
+  --giz-90:   #f2ebdd;  /* texto principal no escuro */
+  --giz-70:   #ccc2b0;  /* texto secundário no escuro */
+  --giz-50:   #9a9080;  /* texto terciário no escuro */
+
+  /* Acentos naturalistas */
+  --folha:      #3f6d4e;  /* verde-folha — acento principal (animal) */
+  --folha-claro:#5e9873;
+  --folha-esc:  #c9e6d3;  /* chip/realce de verde no escuro */
+  --mar:        #2f6079;  /* azul-mar (peixe) */
+  --mar-claro:  #4f90ad;
+  --mar-esc:    #bfe0ee;
+  --ambar:      #9a5a1e;  /* âmbar/fóssil (dinossauro) */
+  --ambar-claro:#c98a45;
+  --ambar-esc:  #f0d6b0;
+  --sepia:      #8a5a3b;  /* tinta sépia — links e detalhes */
+  --sepia-claro:#c79a6e;
+
+  /* Sinalização IUCN (usada nas tags de status) */
+  --iucn-pouco:  #3f6d4e;  /* LC / NT — pouca preocupação */
+  --iucn-ameaca: #9a5a1e;  /* VU / EN — ameaçado */
+  --iucn-critico:#9c3024;  /* CR — crítico */
+
+  /* ----- 2. Tema claro (padrão) ---------------------------------------- */
+  --cor-fundo:        var(--papel-00);
+  --cor-superficie:   var(--papel-10);
+  --cor-superficie-2: #fffdf8;         /* cartão em destaque, levemente acima */
+  --cor-borda:        var(--papel-20);
+  --cor-borda-forte:  var(--papel-30);
+
+  --cor-texto:        var(--tinta-90);
+  --cor-texto-2:      var(--tinta-70);
+  --cor-texto-3:      var(--tinta-50);
+
+  --cor-acento:       var(--folha);
+  --cor-acento-hover: var(--folha-claro);
+  --cor-link:         var(--sepia);
+  --cor-link-hover:   #6b4228;
+
+  --cor-foco:         var(--mar-claro);  /* anel de foco do teclado */
+
+  /* Acentos por tipo no tema claro */
+  --tipo-animal-acento: var(--folha);
+  --tipo-peixe-acento:  var(--mar);
+  --tipo-dino-acento:   var(--ambar);
+  --tipo-animal-chip-bg: #e7efe8;
+  --tipo-peixe-chip-bg:  #e3edf1;
+  --tipo-dino-chip-bg:   #f2e7d7;
+
+  /* Barra de escala */
+  --escala-trilho: var(--papel-30);
+  --escala-barra:  var(--cor-texto-2);
+
+  /* ----- 4. Tipografia -------------------------------------------------- */
+  /* Serifa editorial para leitura; sans para rótulos; mono para metadados. */
+  --fonte-leitura: "Source Serif 4", "Iowan Old Style", "Palatino Linotype",
+                   Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+  --fonte-interface: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+                     Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fonte-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, "SF Mono",
+                Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Escala de tamanho — base grande para leitura no celular de manhã.
+     Usa clamp() para crescer um pouco no desktop sem media query. */
+  --txt-metadado: 0.78rem;                           /* rótulos em versalete */
+  --txt-legenda:  0.86rem;                           /* créditos, notas */
+  --txt-corpo:    clamp(1.08rem, 1.02rem + 0.3vw, 1.22rem);  /* leitura */
+  --txt-corpo-g:  clamp(1.18rem, 1.08rem + 0.5vw, 1.4rem);   /* destaque */
+  --txt-t4:       clamp(1.1rem, 1.0rem + 0.6vw, 1.35rem);
+  --txt-t3:       clamp(1.3rem, 1.15rem + 0.9vw, 1.7rem);
+  --txt-t2:       clamp(1.6rem, 1.35rem + 1.4vw, 2.2rem);
+  --txt-t1:       clamp(2.0rem, 1.6rem + 2.4vw, 3.2rem);     /* título hero */
+
+  --peso-normal: 400;
+  --peso-medio:  500;
+  --peso-semi:   600;
+  --peso-forte:  700;
+
+  --altura-linha-leitura: 1.65;  /* respiro alto para leitura longa */
+  --altura-linha-titulo:  1.15;
+  --espaco-letra-versalete: 0.08em;
+
+  --medida-leitura: 62ch;  /* linha curta: conforto de leitura */
+
+  /* ----- Espaçamentos (escala de 4px) ----------------------------------- */
+  --esp-0: 0;
+  --esp-1: 0.25rem;
+  --esp-2: 0.5rem;
+  --esp-3: 0.75rem;
+  --esp-4: 1rem;
+  --esp-5: 1.5rem;
+  --esp-6: 2rem;
+  --esp-7: 3rem;
+  --esp-8: 4rem;
+  --esp-9: 6rem;
+
+  /* Largura máxima de conteúdo */
+  --largura-pagina: 46rem;   /* coluna de leitura */
+  --largura-larga:  72rem;   /* grades no desktop */
+
+  /* ----- Raios ---------------------------------------------------------- */
+  --raio-1: 4px;
+  --raio-2: 8px;
+  --raio-3: 14px;    /* cartões e fichas */
+  --raio-pill: 999px;
+
+  /* ----- Bordas e sombras ---------------------------------------------- */
+  --borda-fina:  1px solid var(--cor-borda);
+  --borda-forte: 1px solid var(--cor-borda-forte);
+  --borda-ficha: 1.5px solid var(--cor-borda-forte);
+
+  --sombra-1: 0 1px 2px rgba(36, 31, 26, 0.06);
+  --sombra-2: 0 2px 8px rgba(36, 31, 26, 0.08), 0 1px 2px rgba(36, 31, 26, 0.06);
+  --sombra-foco: 0 0 0 3px var(--cor-foco);
+
+  /* ----- Movimento ------------------------------------------------------ */
+  --transicao: 160ms ease;
+}
+
+/* ==========================================================================
+   3. Tema escuro
+   Ativa por atributo (data-theme="dark") OU pela preferência do sistema,
+   desde que o usuário não tenha forçado "light".
+   ========================================================================== */
+
+[data-theme="dark"] {
+  --cor-fundo:        var(--noite-00);
+  --cor-superficie:   var(--noite-10);
+  --cor-superficie-2: #24201a;
+  --cor-borda:        var(--noite-20);
+  --cor-borda-forte:  var(--noite-30);
+
+  --cor-texto:        var(--giz-90);
+  --cor-texto-2:      var(--giz-70);
+  --cor-texto-3:      var(--giz-50);
+
+  --cor-acento:       var(--folha-claro);
+  --cor-acento-hover: #7fb894;
+  --cor-link:         var(--sepia-claro);
+  --cor-link-hover:   #e0b98f;
+
+  --cor-foco:         var(--mar-claro);
+
+  --tipo-animal-acento: var(--folha-claro);
+  --tipo-peixe-acento:  var(--mar-claro);
+  --tipo-dino-acento:   var(--ambar-claro);
+  --tipo-animal-chip-bg: #22302a;
+  --tipo-peixe-chip-bg:  #1f2e36;
+  --tipo-dino-chip-bg:   #322a1d;
+
+  --iucn-pouco:  var(--folha-esc);
+  --iucn-ameaca: var(--ambar-esc);
+  --iucn-critico:#e8a79c;
+
+  --escala-trilho: var(--noite-30);
+  --escala-barra:  var(--giz-70);
+
+  --sombra-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --sombra-2: 0 2px 10px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* Seguir o sistema quando o usuário não escolheu nada (data-theme="auto"
+   ou ausência de atributo). O prototipo usa o atributo; aqui garantimos
+   o respeito à preferência do SO. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --cor-fundo:        var(--noite-00);
+    --cor-superficie:   var(--noite-10);
+    --cor-superficie-2: #24201a;
+    --cor-borda:        var(--noite-20);
+    --cor-borda-forte:  var(--noite-30);
+
+    --cor-texto:        var(--giz-90);
+    --cor-texto-2:      var(--giz-70);
+    --cor-texto-3:      var(--giz-50);
+
+    --cor-acento:       var(--folha-claro);
+    --cor-acento-hover: #7fb894;
+    --cor-link:         var(--sepia-claro);
+    --cor-link-hover:   #e0b98f;
+
+    --tipo-animal-acento: var(--folha-claro);
+    --tipo-peixe-acento:  var(--mar-claro);
+    --tipo-dino-acento:   var(--ambar-claro);
+    --tipo-animal-chip-bg: #22302a;
+    --tipo-peixe-chip-bg:  #1f2e36;
+    --tipo-dino-chip-bg:   #322a1d;
+
+    --iucn-pouco:  var(--folha-esc);
+    --iucn-ameaca: var(--ambar-esc);
+    --iucn-critico:#e8a79c;
+
+    --escala-trilho: var(--noite-30);
+    --escala-barra:  var(--giz-70);
+
+    --sombra-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --sombra-2: 0 2px 10px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* Respeito a quem pede menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  :root { --transicao: 0ms; }
+}

@@ -1,0 +1,149 @@
+---
+// Página inicial: edição diária de hoje em destaque + última edição semanal.
+import Base from "../layouts/Base.astro";
+import Ficha from "../components/Ficha.astro";
+import {
+  edicoesDiarias,
+  edicoesSemanais,
+  fichasDe,
+  fonteDiaria,
+  textosSemanaisDe,
+  rotuloCategoria,
+} from "../lib/conteudo";
+import { href, dataLonga, corTipo, rotuloTipo } from "../lib/site";
+
+const diarias = await edicoesDiarias();
+const semanais = await edicoesSemanais();
+const hoje = diarias[0];
+const semana = semanais[0];
+
+const fichas = hoje ? await fichasDe(hoje.data.data) : [];
+const d = hoje?.data;
+const temMundo = hoje ? !!(await fonteDiaria(hoje.data.data, "mundo")) : false;
+const temMedicina = hoje ? !!(await fonteDiaria(hoje.data.data, "medicina")) : false;
+
+// Sumário da home: 3 bichos + curiosidade/mundo + medicina.
+const itens: { tipo: string; rotulo: string; ancora: string }[] = [];
+for (const f of fichas) {
+  itens.push({
+    tipo: f.tipo,
+    rotulo: `${rotuloTipo[f.tipo]} — ${f.nomePopular}`,
+    ancora: `ficha-${f.tipo}`,
+  });
+}
+if (temMundo)
+  itens.push({ tipo: "texto", rotulo: "Curiosidade & notícia do dia", ancora: "mundo" });
+if (temMedicina)
+  itens.push({ tipo: "texto", rotulo: "Medicina", ancora: "medicina" });
+
+const textosSemana = semana
+  ? await textosSemanaisDe(semana.data.data, semana.data.textos)
+  : [];
+---
+
+<Base
+  titulo="Início"
+  descricao="Gabinete do Aruanã: curiosidades, bichos e medicina, todo dia."
+  secao="inicio"
+  dataTopo={hoje?.data.data}
+>
+  {
+    (hoje?.data.exemplo || semana?.data.exemplo) && (
+      <p class="aviso-exemplo">
+        ⚠️ Conteúdo de exemplo — será substituído pela primeira edição real.
+      </p>
+    )
+  }
+
+  <div class="home-grade">
+    <section class="secao" aria-labelledby="t-hoje">
+      {
+        hoje ? (
+          <article class="hero">
+            <p class="mono data">
+              {d.numero ? `Nº ${d.numero} · ` : ""}
+              {dataLonga(d.data)}
+            </p>
+            <h1 id="t-hoje">{d.titulo}</h1>
+            {d.resumo && <p class="resumo">{d.resumo}</p>}
+            <ol class="sumario-hoje">
+              {itens.map((it, i) => (
+                <li>
+                  <span class="n">{String(i + 1).padStart(2, "0")}</span>
+                  <span
+                    class="tipo-ponto"
+                    style={`background:${corTipo[it.tipo] ?? "var(--cor-texto-3)"}`}
+                  />
+                  <a href={`${href("/diario/" + d.data)}#${it.ancora}`}>
+                    {it.rotulo}
+                  </a>
+                </li>
+              ))}
+            </ol>
+            <p style="margin-top:var(--esp-5)">
+              <a href={href("/diario/" + d.data)}>Ler a edição de hoje →</a>
+            </p>
+          </article>
+        ) : (
+          <article class="hero">
+            <h1 id="t-hoje">Ainda não há edição diária</h1>
+            <p class="resumo">A primeira edição aparece aqui assim que for publicada.</p>
+          </article>
+        )
+      }
+    </section>
+
+    <section class="secao" aria-labelledby="t-semana">
+      <div class="secao-rotulo">
+        <span class="versalete" id="t-semana">Sinapse · última edição semanal</span>
+      </div>
+      {
+        semana ? (
+          <div class="cartao-semanal">
+            <p
+              class="mono"
+              style="color:var(--cor-texto-3);font-size:var(--txt-metadado)"
+            >
+              {semana.data.periodo ?? dataLonga(semana.data.data)}
+            </p>
+            <h3>
+              <a href={href("/semanal/" + semana.data.data)}>{semana.data.titulo}</a>
+            </h3>
+            <ol class="indice-semanal">
+              {textosSemana.map((t: any) => (
+                <li>
+                  <a href={href("/semanal/" + semana.data.data)}>
+                    {t.titulo}
+                    <span class="sub">
+                      {rotuloCategoria[t.categoria]}
+                      {t.tempoLeitura ? ` · ${t.tempoLeitura}` : ""}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ) : (
+          <div class="cartao-semanal">
+            <p class="arquivo-vazio">A edição semanal aparece aqui quando sair.</p>
+          </div>
+        )
+      }
+    </section>
+  </div>
+
+  {
+    fichas.length > 0 && (
+      <section class="secao" aria-labelledby="t-bichos">
+        <div class="secao-rotulo">
+          <span class="versalete" id="t-bichos">Fichas de hoje</span>
+        </div>
+        <div class="fichas-grade">
+          {fichas.map((f, i) => (
+            <Ficha ficha={f} numero={d.numero} data={d.data} id={`ficha-${f.tipo}`} primeira={i === 0} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</Base>

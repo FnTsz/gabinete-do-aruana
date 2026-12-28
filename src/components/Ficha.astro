@@ -1,0 +1,138 @@
+---
+// Ficha de bicho — a assinatura visual. Animal/peixe mostram IUCN; dino mostra
+// período e "fósseis encontrados em" no lugar de "onde vive". Funciona sem foto.
+import { rotuloTipo, dataCurta, href } from "../lib/site";
+
+interface Ficha {
+  tipo: "animal" | "peixe" | "dino";
+  nomePopular: string;
+  nomeCientifico: string;
+  classificacao?: string;
+  tamanho: string;
+  escalaPct: number;
+  escalaRef: string;
+  peso?: string;
+  ondeVive: string;
+  habitat?: string;
+  oQueCome: string;
+  comportamento?: string;
+  expectativaVida?: string;
+  ameacas?: string;
+  curiosidade: string;
+  iucn?: { sigla: string; nivel: "pouco" | "ameaca" | "critico"; texto: string };
+  periodo?: string;
+  imagem?: { src: string; alt: string; credito: string };
+}
+
+interface Props {
+  ficha: Ficha;
+  numero?: number;
+  data: string;
+  id?: string;
+  primeira?: boolean;
+}
+
+const { ficha, numero, data, id, primeira } = Astro.props;
+const ehDino = ficha.tipo === "dino";
+const rotuloOnde = ehDino ? "Fósseis encontrados em" : "Onde vive";
+const etiqueta = `${numero ? "Nº " + numero + " · " : ""}${dataCurta(data)}`;
+// Imagem local (começa com "/") recebe o caminho base; URL externa fica igual.
+const imgSrc = ficha.imagem
+  ? ficha.imagem.src.startsWith("/")
+    ? href(ficha.imagem.src)
+    : ficha.imagem.src
+  : undefined;
+
+// Campos extras exibidos como linhas, só quando preenchidos.
+const extras = [
+  { rotulo: "Habitat e distribuição", valor: ficha.habitat },
+  { rotulo: "Comportamento", valor: ficha.comportamento },
+  { rotulo: ehDino ? "Expectativa de vida" : "Expectativa de vida", valor: ficha.expectativaVida },
+  { rotulo: ehDino ? "Mais sobre o fóssil" : "Ameaças e conservação", valor: ficha.ameacas },
+].filter((c) => c.valor);
+---
+
+<article
+  class:list={["ficha", `ficha--${ficha.tipo}`, primeira && "ficha--primeira"]}
+  id={id}
+>
+  <div class="ficha-topo">
+    <span class="ficha-tipo">{rotuloTipo[ficha.tipo]}</span>
+    <span class="ficha-numero mono">{etiqueta}</span>
+  </div>
+
+  {
+    ficha.imagem && (
+      <figure class="ficha-figura">
+        <img class="ficha-imagem" src={imgSrc} alt={ficha.imagem.alt} loading="lazy" />
+        <figcaption class="ficha-credito">{ficha.imagem.credito}</figcaption>
+      </figure>
+    )
+  }
+
+  <h3>{ficha.nomePopular}</h3>
+  <p class="cientifico">{ficha.nomeCientifico}</p>
+  {ficha.classificacao && <p class="ficha-classificacao">{ficha.classificacao}</p>}
+
+  <div class="escala">
+    <div class="escala-linha">
+      <span class="versalete">Tamanho</span>
+      <span class="valor">{ficha.tamanho}</span>
+      {ficha.peso && <span class="valor peso">· {ficha.peso}</span>}
+    </div>
+    <div
+      class="escala-trilho"
+      role="img"
+      aria-label={`Escala de tamanho: ${ficha.tamanho}`}
+    >
+      <div class="escala-barra" style={`width:${ficha.escalaPct}%`}></div>
+    </div>
+    <p class="escala-ref">barra {ficha.escalaRef}</p>
+  </div>
+
+  <div class="ficha-campos">
+    <div>
+      <span class="versalete">{rotuloOnde}</span>
+      <span class="campo-valor">{ficha.ondeVive}</span>
+    </div>
+    {
+      extras.map((c) => (
+        <div>
+          <span class="versalete">{c.rotulo}</span>
+          <span class="campo-valor">{c.valor}</span>
+        </div>
+      ))
+    }
+    <div>
+      <span class="versalete">O que come</span>
+      <span class="campo-valor">{ficha.oQueCome}</span>
+    </div>
+    <div>
+      <span class="versalete">Curiosidade</span>
+      <span class="campo-valor">{ficha.curiosidade}</span>
+    </div>
+  </div>
+
+  {
+    ehDino && ficha.periodo ? (
+      <span class="periodo">
+        <span class="versalete" style="color:inherit">Período</span>
+        {ficha.periodo}
+      </span>
+    ) : ficha.iucn ? (
+      <span class:list={["status", `status--${ficha.iucn.nivel}`]}>
+        <span class="ponto" aria-hidden="true"></span>
+        IUCN <span class="sigla">{ficha.iucn.sigla}</span> · {ficha.iucn.texto}
+      </span>
+    ) : null
+  }
+
+  {
+    !ficha.imagem && (
+      <p class="sem-imagem-nota">
+        Ficha sem foto — funciona só com texto, escala e cor. Imagem só com
+        licença livre e crédito.
+      </p>
+    )
+  }
+</article>

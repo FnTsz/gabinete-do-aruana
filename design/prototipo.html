@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Protótipo · Briefing do Daniel</title>
+
+  <!-- Tokens: fonte da verdade das variáveis. Fica ao lado deste arquivo. -->
+  <link rel="stylesheet" href="tokens.css">
+
+  <!-- Google Fonts com fallback de sistema (ver tokens.css). Sem build. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* ====================================================================
+       CSS do protótipo. Usa SÓ os tokens de tokens.css.
+       No site real isto iria para a folha de estilo do dev-site.
+       ==================================================================== */
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      background: var(--cor-fundo);
+      color: var(--cor-texto);
+      font-family: var(--fonte-leitura);
+      font-size: var(--txt-corpo);
+      line-height: var(--altura-linha-leitura);
+      transition: background var(--transicao), color var(--transicao);
+    }
+
+    a { color: var(--cor-link); text-decoration: underline;
+        text-underline-offset: 2px; text-decoration-thickness: 1px; }
+    a:hover { color: var(--cor-link-hover); }
+
+    /* Foco de teclado visível em tudo que é focável */
+    a:focus-visible, button:focus-visible, input:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--cor-foco);
+      outline-offset: 2px;
+      border-radius: var(--raio-1);
+    }
+
+    .versalete {
+      font-family: var(--fonte-interface);
+      text-transform: uppercase;
+      letter-spacing: var(--espaco-letra-versalete);
+      font-size: var(--txt-metadado);
+      font-weight: var(--peso-semi);
+      color: var(--cor-texto-3);
+    }
+    .mono { font-family: var(--fonte-mono); }
+
+    /* ---- Layout base ------------------------------------------------- */
+    .envelope { max-width: var(--largura-larga); margin: 0 auto;
+                padding: 0 var(--esp-4); }
+    .coluna   { max-width: var(--largura-pagina); margin: 0 auto; }
+
+    /* ---- Cabeçalho ---------------------------------------------------- */
+    .topo {
+      position: sticky; top: 0; z-index: 10;
+      background: color-mix(in srgb, var(--cor-fundo) 88%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: var(--borda-fina);
+    }
+    .topo-inner {
+      display: flex; align-items: center; gap: var(--esp-4);
+      padding: var(--esp-3) var(--esp-4);
+      max-width: var(--largura-larga); margin: 0 auto;
+    }
+    .marca {
+      font-family: var(--fonte-leitura);
+      font-weight: var(--peso-forte);
+      font-size: var(--txt-t4);
+      line-height: 1.1;
+      margin: 0; color: var(--cor-texto);
+      text-decoration: none;
+    }
+    .marca small {
+      display: block; font-family: var(--fonte-mono);
+      font-size: var(--txt-metadado); font-weight: 400;
+      color: var(--cor-texto-3); letter-spacing: 0.02em;
+    }
+    .nav {
+      display: flex; gap: var(--esp-1); margin-left: auto;
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+    }
+    .nav a {
+      font-family: var(--fonte-interface); font-size: var(--txt-legenda);
+      font-weight: var(--peso-medio); text-decoration: none;
+      color: var(--cor-texto-2); white-space: nowrap;
+      padding: var(--esp-2) var(--esp-3); border-radius: var(--raio-pill);
+      min-height: 44px; display: inline-flex; align-items: center;
+    }
+    .nav a:hover { color: var(--cor-texto); background: var(--cor-superficie); }
+    .nav a[aria-current="page"] {
+      color: var(--cor-acento);
+      background: var(--tipo-animal-chip-bg);
+      font-weight: var(--peso-semi);
+    }
+
+    .btn-tema {
+      font-family: var(--fonte-interface); font-size: var(--txt-legenda);
+      font-weight: var(--peso-medio);
+      display: inline-flex; align-items: center; gap: var(--esp-2);
+      min-height: 44px; padding: var(--esp-2) var(--esp-3);
+      background: var(--cor-superficie); color: var(--cor-texto);
+      border: var(--borda-forte); border-radius: var(--raio-pill);
+      cursor: pointer; transition: background var(--transicao);
+    }
+    .btn-tema:hover { background: var(--cor-superficie-2); }
+
+    /* ---- Seções ------------------------------------------------------- */
+    main { padding: var(--esp-6) 0 var(--esp-8); }
+    .secao { margin-bottom: var(--esp-7); }
+    .secao-rotulo {
+      display: flex; align-items: center; gap: var(--esp-3);
+      margin-bottom: var(--esp-4);
+    }
+    .secao-rotulo::after {
+      content: ""; flex: 1; height: 1px; background: var(--cor-borda);
+    }
+
+    /* ---- Destaque de hoje (home) ------------------------------------- */
+    .hero {
+      background: var(--cor-superficie-2);
+      border: var(--borda-ficha);
+      border-radius: var(--raio-3);
+      padding: var(--esp-6) var(--esp-5);
+      box-shadow: var(--sombra-2);
+    }
+    .hero .data { color: var(--cor-acento); font-weight: var(--peso-medio); }
+    .hero h1 {
+      font-size: var(--txt-t1); line-height: var(--altura-linha-titulo);
+      font-weight: var(--peso-forte); margin: var(--esp-2) 0 var(--esp-3);
+      letter-spacing: -0.01em;
+    }
+    .hero p.resumo {
+      font-size: var(--txt-corpo-g); color: var(--cor-texto-2);
+      max-width: var(--medida-leitura); margin: 0 0 var(--esp-5);
+    }
+    .sumario-hoje {
+      list-style: none; padding: 0; margin: 0;
+      display: grid; gap: var(--esp-2);
+    }
+    .sumario-hoje li {
+      display: flex; gap: var(--esp-3); align-items: baseline;
+      padding: var(--esp-2) 0; border-top: var(--borda-fina);
+    }
+    .sumario-hoje .n {
+      font-family: var(--fonte-mono); font-size: var(--txt-legenda);
+      color: var(--cor-texto-3); min-width: 1.6em;
+    }
+    .sumario-hoje a {
+      text-decoration: none; color: var(--cor-texto);
+      font-weight: var(--peso-medio);
+    }
+    .sumario-hoje a:hover { color: var(--cor-link); }
+    .sumario-hoje .tipo-ponto {
+      width: 9px; height: 9px; border-radius: 50%; flex: none;
+      align-self: center; margin-right: calc(-1 * var(--esp-1));
+    }
+
+    /* ---- Cartão da última semanal ------------------------------------ */
+    .cartao-semanal {
+      border: var(--borda-fina); border-radius: var(--raio-3);
+      padding: var(--esp-5); background: var(--cor-superficie);
+    }
+    .cartao-semanal h3 {
+      font-size: var(--txt-t3); margin: var(--esp-1) 0 var(--esp-2);
+      line-height: var(--altura-linha-titulo);
+    }
+    .indice-semanal { list-style: none; counter-reset: idx;
+                      padding: 0; margin: var(--esp-4) 0 0; }
+    .indice-semanal li {
+      counter-increment: idx; display: flex; gap: var(--esp-3);
+      padding: var(--esp-3) 0; border-top: var(--borda-fina);
+    }
+    .indice-semanal li::before {
+      content: counter(idx); font-family: var(--fonte-mono);
+      color: var(--cor-acento); font-weight: var(--peso-medio);
+      font-size: var(--txt-legenda); min-width: 1.4em;
+    }
+    .indice-semanal a { text-decoration: none; color: var(--cor-texto);
+                        font-weight: var(--peso-medio); display: block; }
+    .indice-semanal a:hover { color: var(--cor-link); }
+    .indice-semanal .sub {
+      display: block; font-size: var(--txt-legenda);
+      color: var(--cor-texto-3); font-weight: 400; margin-top: 2px;
+    }
+
+    /* ====================================================================
+       FICHA DE BICHO — a assinatura visual
+       ==================================================================== */
+    .fichas-grade { display: grid; gap: var(--esp-5); }
+
+    .ficha {
+      position: relative; overflow: hidden;
+      background: var(--cor-superficie);
+      border: var(--borda-ficha);
+      border-radius: var(--raio-3);
+      padding: var(--esp-5) var(--esp-5) var(--esp-4);
+      padding-left: calc(var(--esp-5) + 8px);
+    }
+    /* faixa lateral de cor por tipo */
+    .ficha::before {
+      content: ""; position: absolute; inset: 0 auto 0 0; width: 6px;
+      background: var(--acento-tipo);
+    }
+    .ficha--animal { --acento-tipo: var(--tipo-animal-acento);
+                     --chip-tipo: var(--tipo-animal-chip-bg); }
+    .ficha--peixe  { --acento-tipo: var(--tipo-peixe-acento);
+                     --chip-tipo: var(--tipo-peixe-chip-bg); }
+    .ficha--dino   { --acento-tipo: var(--tipo-dino-acento);
+                     --chip-tipo: var(--tipo-dino-chip-bg); }
+
+    .ficha-topo {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: var(--esp-3); margin-bottom: var(--esp-3);
+    }
+    .ficha-tipo {
+      font-family: var(--fonte-interface); text-transform: uppercase;
+      letter-spacing: var(--espaco-letra-versalete);
+      font-size: var(--txt-metadado); font-weight: var(--peso-forte);
+      color: var(--acento-tipo);
+      background: var(--chip-tipo);
+      padding: 3px var(--esp-2); border-radius: var(--raio-pill);
+    }
+    .ficha-numero { color: var(--cor-texto-3); font-size: var(--txt-metadado); }
+
+    .ficha h3 {
+      font-size: var(--txt-t2); line-height: var(--altura-linha-titulo);
+      margin: 0; font-weight: var(--peso-forte); letter-spacing: -0.01em;
+    }
+    .ficha .cientifico {
+      font-style: italic; color: var(--cor-texto-2);
+      font-size: var(--txt-corpo); margin: 2px 0 var(--esp-4);
+    }
+
+    /* barra de escala de tamanho */
+    .escala { margin: 0 0 var(--esp-4); }
+    .escala .escala-linha {
+      display: flex; align-items: baseline; gap: var(--esp-2);
+      margin-bottom: var(--esp-2);
+    }
+    .escala .valor { font-family: var(--fonte-mono);
+                     font-weight: var(--peso-medio); color: var(--cor-texto); }
+    .escala-trilho {
+      height: 10px; background: var(--escala-trilho);
+      border-radius: var(--raio-pill); overflow: hidden;
+    }
+    .escala-barra {
+      height: 100%; background: var(--acento-tipo);
+      border-radius: var(--raio-pill);
+    }
+    .escala-ref { font-size: var(--txt-metadado); color: var(--cor-texto-3);
+                  margin-top: 4px; }
+
+    /* linhas de campo */
+    .ficha-campos { display: grid; gap: var(--esp-3); margin: 0; }
+    .ficha-campos > div {
+      display: grid; gap: 2px;
+      padding-top: var(--esp-3); border-top: var(--borda-fina);
+    }
+    .ficha-campos dt { /* usado quando em <dl>; aqui genérico via .rot */ }
+    .campo-valor { color: var(--cor-texto); }
+    .campo-valor em { font-style: italic; }
+
+    /* tag de status IUCN */
+    .status {
+      display: inline-flex; align-items: center; gap: var(--esp-2);
+      margin-top: var(--esp-4);
+      font-family: var(--fonte-interface); font-size: var(--txt-legenda);
+      font-weight: var(--peso-semi);
+      padding: var(--esp-2) var(--esp-3); border-radius: var(--raio-pill);
+      border: 1.5px solid currentColor;
+    }
+    .status .ponto { width: 10px; height: 10px; border-radius: 50%;
+                     background: currentColor; flex: none; }
+    .status--pouco   { color: var(--iucn-pouco); }
+    .status--ameaca  { color: var(--iucn-ameaca); }
+    .status--critico { color: var(--iucn-critico); }
+    .status .sigla { font-family: var(--fonte-mono); }
+
+    /* período do dinossauro (no lugar do IUCN) */
+    .periodo {
+      display: inline-flex; align-items: center; gap: var(--esp-2);
+      margin-top: var(--esp-4);
+      font-family: var(--fonte-interface); font-size: var(--txt-legenda);
+      font-weight: var(--peso-semi); color: var(--tipo-dino-acento);
+      background: var(--tipo-dino-chip-bg);
+      padding: var(--esp-2) var(--esp-3); border-radius: var(--raio-pill);
+    }
+
+    .sem-imagem-nota {
+      font-size: var(--txt-metadado); color: var(--cor-texto-3);
+      font-style: italic; margin-top: var(--esp-3);
+    }
+
+    .rodape {
+      border-top: var(--borda-fina); margin-top: var(--esp-7);
+      padding: var(--esp-6) 0; color: var(--cor-texto-3);
+      font-size: var(--txt-legenda); text-align: center;
+    }
+    .aviso-proto {
+      font-family: var(--fonte-interface); font-size: var(--txt-legenda);
+      background: var(--tipo-dino-chip-bg); color: var(--cor-texto-2);
+      border-radius: var(--raio-2); padding: var(--esp-3) var(--esp-4);
+      margin-bottom: var(--esp-6);
+    }
+
+    /* ---- Responsivo: duas colunas a partir de 720px ------------------ */
+    @media (min-width: 720px) {
+      .home-grade {
+        display: grid; grid-template-columns: 1.4fr 1fr;
+        gap: var(--esp-6); align-items: start;
+      }
+      .fichas-grade { grid-template-columns: repeat(2, 1fr); }
+      .ficha--animal { grid-column: 1 / -1; } /* 1ª ficha ocupa a largura */
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ================= CABEÇALHO ================= -->
+  <header class="topo">
+    <div class="topo-inner">
+      <a class="marca" href="#">Briefing do Daniel
+        <small>sex · 26 dez 2026 · Salvador, BA</small>
+      </a>
+      <nav class="nav" aria-label="Seções do site">
+        <a href="#" aria-current="page">Início</a>
+        <a href="#">Hoje</a>
+        <a href="#">Semana</a>
+        <a href="#">Arquivo</a>
+      </nav>
+      <button class="btn-tema" id="btnTema" type="button"
+              aria-label="Alternar tema claro, escuro ou automático">
+        <span id="iconeTema" aria-hidden="true">☾</span>
+        <span id="rotuloTema">Escuro</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="envelope">
+
+    <!-- Aviso de que é protótipo com conteúdo fictício -->
+    <p class="aviso-proto">
+      Protótipo de design. Todo o conteúdo abaixo é <strong>fictício</strong>,
+      só para mostrar o layout. Fichas, nomes científicos, datas e números são
+      inventados.
+    </p>
+
+    <div class="home-grade">
+
+      <!-- ============ DESTAQUE: EDIÇÃO DE HOJE ============ -->
+      <section class="secao" aria-labelledby="t-hoje">
+        <article class="hero">
+          <p class="mono data">Nº 207 · sexta, 26 dez 2026</p>
+          <h1 id="t-hoje">A edição de hoje</h1>
+          <p class="resumo">
+            Um besouro que finge estar morto por horas, um peixe das fossas que
+            brilha no escuro e um predador de pescoço comprido. Mais a
+            curiosidade do dia, a notícia que importa e a dose de medicina.
+          </p>
+          <ol class="sumario-hoje">
+            <li><span class="n">01</span>
+              <span class="tipo-ponto" style="background:var(--folha)"></span>
+              <a href="#ficha-animal">Animal — Besouro-relógio</a></li>
+            <li><span class="n">02</span>
+              <span class="tipo-ponto" style="background:var(--mar)"></span>
+              <a href="#ficha-peixe">Peixe — Lanterninha-do-abismo</a></li>
+            <li><span class="n">03</span>
+              <span class="tipo-ponto" style="background:var(--ambar)"></span>
+              <a href="#ficha-dino">Dinossauro — Longuívenator</a></li>
+            <li><span class="n">04</span>
+              <span class="tipo-ponto" style="background:var(--cor-texto-3)"></span>
+              <a href="#">Curiosidade — Por que o café esfria mais devagar com leite</a></li>
+            <li><span class="n">05</span>
+              <span class="tipo-ponto" style="background:var(--cor-texto-3)"></span>
+              <a href="#">Notícia — (exemplo) acordo climático revisado</a></li>
+            <li><span class="n">06</span>
+              <span class="tipo-ponto" style="background:var(--cor-texto-3)"></span>
+              <a href="#">Medicina — (exemplo) novo marcador de sepse precoce</a></li>
+          </ol>
+        </article>
+      </section>
+
+      <!-- ============ ÚLTIMA SEMANAL ============ -->
+      <section class="secao" aria-labelledby="t-semana">
+        <div class="secao-rotulo"><span class="versalete" id="t-semana">Última edição semanal</span></div>
+        <div class="cartao-semanal">
+          <p class="mono" style="color:var(--cor-texto-3);font-size:var(--txt-metadado)">
+            Semana 52 · 21–27 dez 2026</p>
+          <h3>Os cinco textos da semana</h3>
+          <ol class="indice-semanal">
+            <li><a href="#">Avanço em transplante de medula
+              <span class="sub">medicina atual · 8 min</span></a></li>
+            <li><a href="#">O enigma da febre que não aparece em exame
+              <span class="sub">curiosidade médica · 5 min</span></a></li>
+            <li><a href="#">O que é "cuidar" quando não há cura
+              <span class="sub">filosofia da medicina · 7 min</span></a></li>
+            <li><a href="#">História breve do estetoscópio
+              <span class="sub">curiosidade médica · 4 min</span></a></li>
+            <li><a href="#">Dor: sinal ou doença?
+              <span class="sub">filosofia da medicina · 6 min</span></a></li>
+          </ol>
+        </div>
+      </section>
+
+    </div><!-- /.home-grade -->
+
+    <!-- ============ FICHAS DE BICHO ============ -->
+    <section class="secao" aria-labelledby="t-bichos">
+      <div class="secao-rotulo"><span class="versalete" id="t-bichos">Fichas de hoje</span></div>
+
+      <div class="fichas-grade">
+
+        <!-- ----- FICHA: ANIMAL ----- -->
+        <article class="ficha ficha--animal" id="ficha-animal">
+          <div class="ficha-topo">
+            <span class="ficha-tipo">Animal</span>
+            <span class="ficha-numero mono">Nº 207 · 26 dez 2026</span>
+          </div>
+          <h3>Besouro-relógio</h3>
+          <p class="cientifico">Pseudomortus horarius</p>
+
+          <div class="escala">
+            <div class="escala-linha">
+              <span class="versalete">Tamanho</span>
+              <span class="valor">1,8 cm</span>
+            </div>
+            <div class="escala-trilho" role="img"
+                 aria-label="Escala de tamanho: cerca de 1,8 cm, pequeno">
+              <div class="escala-barra" style="width:14%"></div>
+            </div>
+            <p class="escala-ref">barra em relação a 12 cm (mão fechada)</p>
+          </div>
+
+          <div class="ficha-campos">
+            <div>
+              <span class="versalete">Onde vive</span>
+              <span class="campo-valor">Serrapilheira de matas úmidas do leste
+                da América do Sul (exemplo fictício).</span>
+            </div>
+            <div>
+              <span class="versalete">O que come</span>
+              <span class="campo-valor">Fungos e matéria vegetal em decomposição.</span>
+            </div>
+            <div>
+              <span class="versalete">Curiosidade</span>
+              <span class="campo-valor">Finge estar morto por até três horas
+                quando ameaçado — o recorde do grupo (número inventado).</span>
+            </div>
+          </div>
+
+          <span class="status status--pouco">
+            <span class="ponto" aria-hidden="true"></span>
+            IUCN <span class="sigla">LC</span> · pouco preocupante
+          </span>
+          <p class="sem-imagem-nota">Ficha sem foto — imagem só entra com
+            licença livre e crédito visível.</p>
+        </article>
+
+        <!-- ----- FICHA: PEIXE ----- -->
+        <article class="ficha ficha--peixe" id="ficha-peixe">
+          <div class="ficha-topo">
+            <span class="ficha-tipo">Peixe</span>
+            <span class="ficha-numero mono">Nº 207 · 26 dez 2026</span>
+          </div>
+          <h3>Lanterninha-do-abismo</h3>
+          <p class="cientifico">Photobathys abyssi</p>
+
+          <div class="escala">
+            <div class="escala-linha">
+              <span class="versalete">Tamanho</span>
+              <span class="valor">22 cm</span>
+            </div>
+            <div class="escala-trilho" role="img"
+                 aria-label="Escala de tamanho: cerca de 22 cm, médio">
+              <div class="escala-barra" style="width:44%"></div>
+            </div>
+            <p class="escala-ref">barra em relação a 50 cm (antebraço)</p>
+          </div>
+
+          <div class="ficha-campos">
+            <div>
+              <span class="versalete">Onde vive</span>
+              <span class="campo-valor">Zona batipelágica, entre 1.000 e 2.500 m
+                de profundidade (exemplo fictício).</span>
+            </div>
+            <div>
+              <span class="versalete">O que come</span>
+              <span class="campo-valor">Pequenos crustáceos e larvas que atrai
+                com a luz.</span>
+            </div>
+            <div>
+              <span class="versalete">Curiosidade</span>
+              <span class="campo-valor">Produz luz azul por bactérias que vivem
+                num órgão abaixo do olho (bioluminescência de exemplo).</span>
+            </div>
+          </div>
+
+          <span class="status status--ameaca">
+            <span class="ponto" aria-hidden="true"></span>
+            IUCN <span class="sigla">VU</span> · vulnerável
+          </span>
+          <p class="sem-imagem-nota">Ficha sem foto — funciona só com texto,
+            escala e cor.</p>
+        </article>
+
+        <!-- ----- FICHA: DINOSSAURO (período no lugar de IUCN;
+                 "fósseis encontrados em" no lugar de "onde vive") ----- -->
+        <article class="ficha ficha--dino" id="ficha-dino">
+          <div class="ficha-topo">
+            <span class="ficha-tipo">Dinossauro</span>
+            <span class="ficha-numero mono">Nº 207 · 26 dez 2026</span>
+          </div>
+          <h3>Longuívenator</h3>
+          <p class="cientifico">Longuivenator gracilis</p>
+
+          <div class="escala">
+            <div class="escala-linha">
+              <span class="versalete">Tamanho</span>
+              <span class="valor">6,5 m</span>
+            </div>
+            <div class="escala-trilho" role="img"
+                 aria-label="Escala de tamanho: cerca de 6,5 metros de comprimento, grande">
+              <div class="escala-barra" style="width:81%"></div>
+            </div>
+            <p class="escala-ref">barra em relação a 8 m (ônibus urbano)</p>
+          </div>
+
+          <div class="ficha-campos">
+            <div>
+              <span class="versalete">Fósseis encontrados em</span>
+              <span class="campo-valor">Formação sedimentar do interior da
+                Patagônia (localidade fictícia).</span>
+            </div>
+            <div>
+              <span class="versalete">O que come</span>
+              <span class="campo-valor">Carnívoro — presas de pequeno e médio
+                porte.</span>
+            </div>
+            <div>
+              <span class="versalete">Curiosidade</span>
+              <span class="campo-valor">O pescoço longo somava quase um terço do
+                corpo (proporção de exemplo).</span>
+            </div>
+          </div>
+
+          <span class="periodo">
+            <span class="versalete" style="color:inherit">Período</span>
+            Cretáceo Superior · ~80 milhões de anos
+          </span>
+          <p class="sem-imagem-nota">Dinossauro não tem status IUCN — entra o
+            período. Ilustração só com licença livre e crédito.</p>
+        </article>
+
+      </div><!-- /.fichas-grade -->
+    </section>
+
+  </main>
+
+  <footer class="rodape">
+    <div class="coluna">
+      Briefing do Daniel · protótipo de design · conteúdo fictício ·
+      lido de manhã, no celular.
+    </div>
+  </footer>
+
+  <script>
+    /* Alternância de tema: claro → escuro → automático → claro …
+       Guarda a escolha em localStorage. "auto" segue prefers-color-scheme
+       (já tratado no tokens.css quando não há data-theme="light|dark"). */
+    (function () {
+      var html = document.documentElement;
+      var btn = document.getElementById('btnTema');
+      var icone = document.getElementById('iconeTema');
+      var rotulo = document.getElementById('rotuloTema');
+      var ordem = ['light', 'dark', 'auto'];
+      var textos = {
+        light: { icone: '☀', rotulo: 'Claro' },
+        dark:  { icone: '☾', rotulo: 'Escuro' },
+        auto:  { icone: '◐', rotulo: 'Automático' }
+      };
+
+      function aplicar(tema) {
+        if (tema === 'auto') {
+          html.removeAttribute('data-theme');
+        } else {
+          html.setAttribute('data-theme', tema);
+        }
+        icone.textContent = textos[tema].icone;
+        rotulo.textContent = textos[tema].rotulo;
+        try { localStorage.setItem('tema', tema); } catch (e) {}
+      }
+
+      var salvo = 'light';
+      try { salvo = localStorage.getItem('tema') || 'light'; } catch (e) {}
+      aplicar(salvo);
+
+      btn.addEventListener('click', function () {
+        var atual = (function () {
+          try { return localStorage.getItem('tema') || 'light'; }
+          catch (e) { return html.getAttribute('data-theme') || 'light'; }
+        })();
+        var prox = ordem[(ordem.indexOf(atual) + 1) % ordem.length];
+        aplicar(prox);
+      });
+    })();
+  </script>
+</body>
+</html>

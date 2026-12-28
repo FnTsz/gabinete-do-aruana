@@ -1,0 +1,80 @@
+---
+// Página de uma edição diária. Ordem: bichos (animal, peixe, dino), depois a
+// curiosidade e a notícia do mundo, depois a medicina. O texto das seções de
+// mundo e medicina é renderizado direto do markdown escrito pelos agentes.
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Ficha from "../../components/Ficha.astro";
+import { edicoesDiarias, fichasDe, fonteDiaria } from "../../lib/conteudo";
+import { href, dataLonga } from "../../lib/site";
+
+export async function getStaticPaths() {
+  const diarias = await edicoesDiarias();
+  return diarias.map((e) => ({ params: { data: e.data.data }, props: { edicao: e } }));
+}
+
+const { edicao } = Astro.props;
+const d = edicao.data;
+const fichas = await fichasDe(d.data);
+
+const mundo = await fonteDiaria(d.data, "mundo");
+const medicina = await fonteDiaria(d.data, "medicina");
+const MundoContent = mundo ? (await render(mundo)).Content : null;
+const MedicinaContent = medicina ? (await render(medicina)).Content : null;
+---
+
+<Base titulo={`Diária · ${d.data}`} descricao={d.resumo} secao="diario" dataTopo={d.data}>
+  {
+    d.exemplo && (
+      <p class="aviso-exemplo">
+        ⚠️ Conteúdo de exemplo — será substituído pela primeira edição real.
+      </p>
+    )
+  }
+
+  <p class="voltar"><a href={href("/")}>← Início</a></p>
+  <p class="pagina-data mono">
+    {d.numero ? `Nº ${d.numero} · ` : ""}Edição diária · {dataLonga(d.data)}
+  </p>
+  <h1 class="pagina-titulo">{d.titulo}</h1>
+  {d.resumo && <p style="color:var(--cor-texto-2);max-width:var(--medida-leitura)">{d.resumo}</p>}
+
+  {
+    fichas.length > 0 && (
+      <section class="secao" aria-labelledby="t-bichos">
+        <div class="secao-rotulo">
+          <span class="versalete" id="t-bichos">Bichos de hoje</span>
+        </div>
+        <div class="fichas-grade">
+          {fichas.map((f, i) => (
+            <Ficha ficha={f} numero={d.numero} data={d.data} id={`ficha-${f.tipo}`} primeira={i === 0} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    MundoContent && (
+      <section class="bloco-texto prosa" id="mundo">
+        <span class="rotulo-tipo">Curiosidade & mundo</span>
+        <MundoContent />
+      </section>
+    )
+  }
+
+  {
+    MedicinaContent && (
+      <section class="bloco-texto prosa" id="medicina">
+        <span class="rotulo-tipo">Medicina</span>
+        <MedicinaContent />
+      </section>
+    )
+  }
+
+  {
+    !MundoContent && !MedicinaContent && fichas.length === 0 && (
+      <p class="arquivo-vazio">Hoje essa edição não saiu.</p>
+    )
+  }
+</Base>

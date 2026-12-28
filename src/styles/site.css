@@ -1,0 +1,466 @@
+/* ==========================================================================
+   Gabinete do Aruanã — CSS do site.
+   Baseado no design/prototipo.html. Usa SÓ os tokens de tokens.css.
+   ========================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: var(--fonte-leitura);
+  font-size: var(--txt-corpo);
+  line-height: var(--altura-linha-leitura);
+  transition: background var(--transicao), color var(--transicao);
+}
+
+a { color: var(--cor-link); text-decoration: underline;
+    text-underline-offset: 2px; text-decoration-thickness: 1px; }
+a:hover { color: var(--cor-link-hover); }
+
+a:focus-visible, button:focus-visible, input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: 2px;
+  border-radius: var(--raio-1);
+}
+
+/* Pular para o conteúdo (acessibilidade de teclado) */
+.pular-link {
+  position: absolute; left: var(--esp-3); top: -3rem;
+  background: var(--cor-superficie); color: var(--cor-texto);
+  font-family: var(--fonte-interface); font-size: var(--txt-legenda);
+  padding: var(--esp-2) var(--esp-3); border-radius: var(--raio-2);
+  border: var(--borda-forte); z-index: 20; transition: top var(--transicao);
+}
+.pular-link:focus { top: var(--esp-3); }
+
+.versalete {
+  font-family: var(--fonte-interface);
+  text-transform: uppercase;
+  letter-spacing: var(--espaco-letra-versalete);
+  font-size: var(--txt-metadado);
+  font-weight: var(--peso-semi);
+  color: var(--cor-texto-3);
+}
+.mono { font-family: var(--fonte-mono); }
+
+/* ---- Layout base ------------------------------------------------- */
+.envelope { max-width: var(--largura-larga); margin: 0 auto;
+            padding: 0 var(--esp-4); }
+.coluna   { max-width: var(--largura-pagina); margin: 0 auto; }
+
+/* ---- Cabeçalho ---------------------------------------------------- */
+.topo {
+  position: sticky; top: 0; z-index: 10;
+  background: color-mix(in srgb, var(--cor-fundo) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: var(--borda-fina);
+}
+.topo-inner {
+  display: flex; align-items: center; gap: var(--esp-4);
+  padding: var(--esp-3) var(--esp-4);
+  max-width: var(--largura-larga); margin: 0 auto;
+}
+.marca {
+  font-family: var(--fonte-leitura);
+  font-weight: var(--peso-forte);
+  font-size: var(--txt-t4);
+  line-height: 1.1;
+  margin: 0; color: var(--cor-texto);
+  text-decoration: none;
+}
+.marca small {
+  display: block; font-family: var(--fonte-mono);
+  font-size: var(--txt-metadado); font-weight: 400;
+  color: var(--cor-texto-3); letter-spacing: 0.02em;
+}
+.nav {
+  display: flex; gap: var(--esp-1); margin-left: auto;
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+.nav a {
+  font-family: var(--fonte-interface); font-size: var(--txt-legenda);
+  font-weight: var(--peso-medio); text-decoration: none;
+  color: var(--cor-texto-2); white-space: nowrap;
+  padding: var(--esp-2) var(--esp-3); border-radius: var(--raio-pill);
+  min-height: 44px; display: inline-flex; align-items: center;
+}
+.nav a:hover { color: var(--cor-texto); background: var(--cor-superficie); }
+.nav a[aria-current="page"] {
+  color: var(--cor-acento);
+  background: var(--tipo-animal-chip-bg);
+  font-weight: var(--peso-semi);
+}
+
+.btn-tema {
+  font-family: var(--fonte-interface); font-size: var(--txt-legenda);
+  font-weight: var(--peso-medio);
+  display: inline-flex; align-items: center; gap: var(--esp-2);
+  min-height: 44px; padding: var(--esp-2) var(--esp-3);
+  background: var(--cor-superficie); color: var(--cor-texto);
+  border: var(--borda-forte); border-radius: var(--raio-pill);
+  cursor: pointer; transition: background var(--transicao);
+}
+.btn-tema:hover { background: var(--cor-superficie-2); }
+
+/* ---- Seções ------------------------------------------------------- */
+main { padding: var(--esp-6) 0 var(--esp-8); }
+.secao { margin-bottom: var(--esp-7); }
+.secao-rotulo {
+  display: flex; align-items: center; gap: var(--esp-3);
+  margin-bottom: var(--esp-4);
+}
+.secao-rotulo::after {
+  content: ""; flex: 1; height: 1px; background: var(--cor-borda);
+}
+
+/* ---- Aviso de conteúdo de exemplo -------------------------------- */
+.aviso-exemplo {
+  font-family: var(--fonte-interface); font-size: var(--txt-legenda);
+  background: var(--tipo-dino-chip-bg); color: var(--cor-texto-2);
+  border-radius: var(--raio-2); padding: var(--esp-3) var(--esp-4);
+  margin-bottom: var(--esp-6);
+}
+
+/* ---- Destaque de hoje (home) ------------------------------------- */
+.hero {
+  background: var(--cor-superficie-2);
+  border: var(--borda-ficha);
+  border-radius: var(--raio-3);
+  padding: var(--esp-6) var(--esp-5);
+  box-shadow: var(--sombra-2);
+}
+.hero .data { color: var(--cor-acento); font-weight: var(--peso-medio); }
+.hero h1 {
+  font-size: var(--txt-t1); line-height: var(--altura-linha-titulo);
+  font-weight: var(--peso-forte); margin: var(--esp-2) 0 var(--esp-3);
+  letter-spacing: -0.01em;
+}
+.hero p.resumo {
+  font-size: var(--txt-corpo-g); color: var(--cor-texto-2);
+  max-width: var(--medida-leitura); margin: 0 0 var(--esp-5);
+}
+.sumario-hoje {
+  list-style: none; padding: 0; margin: 0;
+  display: grid; gap: var(--esp-2);
+}
+.sumario-hoje li {
+  display: flex; gap: var(--esp-3); align-items: baseline;
+  padding: var(--esp-2) 0; border-top: var(--borda-fina);
+}
+.sumario-hoje .n {
+  font-family: var(--fonte-mono); font-size: var(--txt-legenda);
+  color: var(--cor-texto-3); min-width: 1.6em;
+}
+.sumario-hoje a {
+  text-decoration: none; color: var(--cor-texto);
+  font-weight: var(--peso-medio);
+}
+.sumario-hoje a:hover { color: var(--cor-link); }
+.sumario-hoje .tipo-ponto {
+  width: 9px; height: 9px; border-radius: 50%; flex: none;
+  align-self: center; margin-right: calc(-1 * var(--esp-1));
+}
+
+/* ---- Cartão da última semanal ------------------------------------ */
+.cartao-semanal {
+  border: var(--borda-fina); border-radius: var(--raio-3);
+  padding: var(--esp-5); background: var(--cor-superficie);
+}
+.cartao-semanal h3 {
+  font-size: var(--txt-t3); margin: var(--esp-1) 0 var(--esp-2);
+  line-height: var(--altura-linha-titulo);
+}
+.indice-semanal { list-style: none; counter-reset: idx;
+                  padding: 0; margin: var(--esp-4) 0 0; }
+.indice-semanal li {
+  counter-increment: idx; display: flex; gap: var(--esp-3);
+  padding: var(--esp-3) 0; border-top: var(--borda-fina);
+}
+.indice-semanal li::before {
+  content: counter(idx); font-family: var(--fonte-mono);
+  color: var(--cor-acento); font-weight: var(--peso-medio);
+  font-size: var(--txt-legenda); min-width: 1.4em;
+}
+.indice-semanal a { text-decoration: none; color: var(--cor-texto);
+                    font-weight: var(--peso-medio); display: block; }
+.indice-semanal a:hover { color: var(--cor-link); }
+.indice-semanal .sub {
+  display: block; font-size: var(--txt-legenda);
+  color: var(--cor-texto-3); font-weight: 400; margin-top: 2px;
+}
+
+/* ====================================================================
+   FICHA DE BICHO — a assinatura visual
+   ==================================================================== */
+.fichas-grade { display: grid; gap: var(--esp-5); }
+
+.ficha {
+  position: relative; overflow: hidden;
+  background: var(--cor-superficie);
+  border: var(--borda-ficha);
+  border-radius: var(--raio-3);
+  padding: var(--esp-5) var(--esp-5) var(--esp-4);
+  padding-left: calc(var(--esp-5) + 8px);
+}
+.ficha::before {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 6px;
+  background: var(--acento-tipo);
+}
+.ficha--animal { --acento-tipo: var(--tipo-animal-acento);
+                 --chip-tipo: var(--tipo-animal-chip-bg); }
+.ficha--peixe  { --acento-tipo: var(--tipo-peixe-acento);
+                 --chip-tipo: var(--tipo-peixe-chip-bg); }
+.ficha--dino   { --acento-tipo: var(--tipo-dino-acento);
+                 --chip-tipo: var(--tipo-dino-chip-bg); }
+
+.ficha-topo {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--esp-3); margin-bottom: var(--esp-3);
+}
+.ficha-tipo {
+  font-family: var(--fonte-interface); text-transform: uppercase;
+  letter-spacing: var(--espaco-letra-versalete);
+  font-size: var(--txt-metadado); font-weight: var(--peso-forte);
+  color: var(--acento-tipo);
+  background: var(--chip-tipo);
+  padding: 3px var(--esp-2); border-radius: var(--raio-pill);
+}
+.ficha-numero { color: var(--cor-texto-3); font-size: var(--txt-metadado); }
+
+.ficha-figura { margin: 0 0 var(--esp-4); }
+.ficha-imagem {
+  display: block; width: 100%; height: auto; aspect-ratio: 4 / 3;
+  object-fit: cover; border-radius: var(--raio-2);
+  background: var(--cor-superficie-2); margin-bottom: var(--esp-2);
+}
+.ficha-credito {
+  font-size: var(--txt-metadado); color: var(--cor-texto-3);
+  font-style: italic; margin: 0;
+}
+
+/* Classificação (classe · ordem · família) logo abaixo do nome científico */
+.ficha-classificacao {
+  font-family: var(--fonte-interface); font-size: var(--txt-legenda);
+  color: var(--cor-texto-3); margin: -2px 0 var(--esp-4);
+  letter-spacing: 0.01em;
+}
+.escala .valor.peso { color: var(--cor-texto-2); font-weight: var(--peso-normal); }
+
+.ficha h3 {
+  font-size: var(--txt-t2); line-height: var(--altura-linha-titulo);
+  margin: 0; font-weight: var(--peso-forte); letter-spacing: -0.01em;
+}
+.ficha .cientifico {
+  font-style: italic; color: var(--cor-texto-2);
+  font-size: var(--txt-corpo); margin: 2px 0 var(--esp-4);
+}
+
+.escala { margin: 0 0 var(--esp-4); }
+.escala .escala-linha {
+  display: flex; align-items: baseline; gap: var(--esp-2);
+  margin-bottom: var(--esp-2);
+}
+.escala .valor { font-family: var(--fonte-mono);
+                 font-weight: var(--peso-medio); color: var(--cor-texto); }
+.escala-trilho {
+  height: 10px; background: var(--escala-trilho);
+  border-radius: var(--raio-pill); overflow: hidden;
+}
+.escala-barra {
+  height: 100%; background: var(--acento-tipo);
+  border-radius: var(--raio-pill);
+}
+.escala-ref { font-size: var(--txt-metadado); color: var(--cor-texto-3);
+              margin-top: 4px; }
+
+.ficha-campos { display: grid; gap: var(--esp-3); margin: 0; }
+.ficha-campos > div {
+  display: grid; gap: 2px;
+  padding-top: var(--esp-3); border-top: var(--borda-fina);
+}
+.campo-valor { color: var(--cor-texto); }
+.campo-valor em { font-style: italic; }
+
+.status {
+  display: inline-flex; align-items: center; gap: var(--esp-2);
+  margin-top: var(--esp-4);
+  font-family: var(--fonte-interface); font-size: var(--txt-legenda);
+  font-weight: var(--peso-semi);
+  padding: var(--esp-2) var(--esp-3); border-radius: var(--raio-pill);
+  border: 1.5px solid currentColor;
+}
+.status .ponto { width: 10px; height: 10px; border-radius: 50%;
+                 background: currentColor; flex: none; }
+.status--pouco   { color: var(--iucn-pouco); }
+.status--ameaca  { color: var(--iucn-ameaca); }
+.status--critico { color: var(--iucn-critico); }
+.status .sigla { font-family: var(--fonte-mono); }
+
+.periodo {
+  display: inline-flex; align-items: center; gap: var(--esp-2);
+  margin-top: var(--esp-4);
+  font-family: var(--fonte-interface); font-size: var(--txt-legenda);
+  font-weight: var(--peso-semi); color: var(--tipo-dino-acento);
+  background: var(--tipo-dino-chip-bg);
+  padding: var(--esp-2) var(--esp-3); border-radius: var(--raio-pill);
+}
+
+.sem-imagem-nota {
+  font-size: var(--txt-metadado); color: var(--cor-texto-3);
+  font-style: italic; margin-top: var(--esp-3);
+}
+
+/* ====================================================================
+   Páginas de edição (diária / semanal) e texto corrido
+   ==================================================================== */
+.pagina-titulo {
+  font-size: var(--txt-t1); line-height: var(--altura-linha-titulo);
+  font-weight: var(--peso-forte); letter-spacing: -0.01em;
+  margin: var(--esp-2) 0 var(--esp-3);
+}
+.pagina-data { color: var(--cor-acento); font-weight: var(--peso-medio); }
+
+.bloco-texto {
+  margin-bottom: var(--esp-7);
+}
+.bloco-texto h2 {
+  font-size: var(--txt-t3); line-height: var(--altura-linha-titulo);
+  margin: 0 0 var(--esp-3); font-weight: var(--peso-forte);
+}
+.bloco-texto h2 .rotulo-tipo {
+  display: inline-block; font-family: var(--fonte-interface);
+  text-transform: uppercase; letter-spacing: var(--espaco-letra-versalete);
+  font-size: var(--txt-metadado); font-weight: var(--peso-semi);
+  color: var(--cor-texto-3); margin-bottom: var(--esp-1);
+}
+.bloco-texto p { max-width: var(--medida-leitura); }
+.bloco-texto .fonte {
+  font-size: var(--txt-legenda); color: var(--cor-texto-3);
+}
+
+.voltar {
+  font-family: var(--fonte-interface); font-size: var(--txt-legenda);
+  font-weight: var(--peso-medio);
+}
+
+/* Texto corrido (markdown renderizado) das seções de mundo e medicina */
+.prosa h2 {
+  font-size: var(--txt-t3); line-height: var(--altura-linha-titulo);
+  font-weight: var(--peso-forte); margin: var(--esp-6) 0 var(--esp-3);
+}
+.prosa h2:first-of-type { margin-top: var(--esp-2); }
+.prosa h3 {
+  font-size: var(--txt-t4); margin: var(--esp-5) 0 var(--esp-2);
+  font-weight: var(--peso-semi);
+}
+.prosa p, .prosa ul, .prosa ol { max-width: var(--medida-leitura); }
+.prosa p { margin: 0 0 var(--esp-4); }
+.prosa ul, .prosa ol { padding-left: var(--esp-5); margin: 0 0 var(--esp-4); }
+.prosa li { margin-bottom: var(--esp-2); }
+.prosa strong { font-weight: var(--peso-semi); }
+.prosa em { font-style: italic; }
+
+/* Textos da semanal como índice numerado + corpo */
+.semanal-texto { border-top: var(--borda-fina); padding-top: var(--esp-5);
+                 margin-top: var(--esp-5); }
+.semanal-texto .categoria {
+  font-family: var(--fonte-interface); text-transform: uppercase;
+  letter-spacing: var(--espaco-letra-versalete); font-size: var(--txt-metadado);
+  font-weight: var(--peso-semi); color: var(--cor-acento);
+}
+.semanal-texto h2 {
+  font-size: var(--txt-t3); line-height: var(--altura-linha-titulo);
+  margin: var(--esp-1) 0 var(--esp-2);
+}
+.semanal-texto p { max-width: var(--medida-leitura); }
+.semanal-meta {
+  font-family: var(--fonte-interface); font-size: var(--txt-legenda);
+  color: var(--cor-texto-3); margin: 0 0 var(--esp-3);
+}
+.semanal-resumo {
+  color: var(--cor-texto-2); font-size: var(--txt-corpo-g);
+  font-style: italic;
+}
+
+/* ====================================================================
+   Arquivo + busca
+   ==================================================================== */
+.busca-wrap { margin-bottom: var(--esp-6); }
+.busca-input {
+  width: 100%; font-family: var(--fonte-interface);
+  font-size: var(--txt-corpo); color: var(--cor-texto);
+  background: var(--cor-superficie); border: var(--borda-forte);
+  border-radius: var(--raio-pill); padding: var(--esp-3) var(--esp-4);
+  min-height: 44px;
+}
+.busca-input::placeholder { color: var(--cor-texto-3); }
+.busca-status { font-size: var(--txt-legenda); color: var(--cor-texto-3);
+                margin-top: var(--esp-2); font-family: var(--fonte-interface); }
+
+.arquivo-mes { margin-bottom: var(--esp-6); }
+.arquivo-mes > .versalete { display: block; margin-bottom: var(--esp-3); }
+.arquivo-lista { list-style: none; padding: 0; margin: 0; }
+.arquivo-item {
+  display: grid; gap: 2px;
+  padding: var(--esp-3) 0; border-top: var(--borda-fina);
+}
+.arquivo-item .data-mono {
+  font-family: var(--fonte-mono); font-size: var(--txt-legenda);
+  color: var(--cor-texto-3);
+}
+.arquivo-item a { text-decoration: none; color: var(--cor-texto);
+                  font-weight: var(--peso-medio); font-size: var(--txt-t4); }
+.arquivo-item a:hover { color: var(--cor-link); }
+.arquivo-item .desc { font-size: var(--txt-legenda); color: var(--cor-texto-2); }
+.arquivo-vazio { color: var(--cor-texto-3); font-style: italic; }
+
+.rodape {
+  border-top: var(--borda-fina); margin-top: var(--esp-7);
+  padding: var(--esp-6) 0; color: var(--cor-texto-3);
+  font-size: var(--txt-legenda); text-align: center;
+}
+
+/* ====================================================================
+   Marca, logo e ícones (aruanã)
+   ==================================================================== */
+.marca { display: inline-flex; align-items: center; gap: var(--esp-3); }
+.marca-peixe { height: 30px; width: auto; flex: none; }
+.marca-texto { display: block; }
+
+.rodape .coluna {
+  display: flex; flex-direction: column; align-items: center; gap: var(--esp-3);
+}
+.rodape-peixe { height: 38px; width: auto; opacity: 0.8; }
+.rodape p { margin: 0; max-width: 46ch; }
+
+.sinapse-marca { margin: var(--esp-5) 0 var(--esp-2); }
+.sinapse-marca img { width: min(320px, 72%); height: auto; display: block; }
+
+/* Troca de logo claro/escuro acompanhando o tema (espelha tokens.css) */
+.logo-escuro { display: none; }
+[data-theme="dark"] .logo-claro { display: none; }
+[data-theme="dark"] .logo-escuro { display: inline-block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .logo-claro { display: none; }
+  :root:not([data-theme="light"]) .logo-escuro { display: inline-block; }
+}
+
+/* ---- Responsivo: duas colunas a partir de 720px ------------------ */
+@media (min-width: 720px) {
+  .home-grade {
+    display: grid; grid-template-columns: 1.4fr 1fr;
+    gap: var(--esp-6); align-items: start;
+  }
+  .fichas-grade { grid-template-columns: repeat(2, 1fr); }
+  .ficha--primeira { grid-column: 1 / -1; }
+}
+
+/* No celular, esconde o subtítulo da marca para o cabeçalho não lotar */
+@media (max-width: 460px) {
+  .marca small { display: none; }
+}
