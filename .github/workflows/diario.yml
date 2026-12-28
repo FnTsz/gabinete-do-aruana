@@ -42,8 +42,6 @@ jobs:
             NÃO faça git e NÃO rode o build: o workflow cuida do commit, do build e do deploy.
           claude_args: |
             --max-turns 60
-            --model claude-sonnet-4-6
-            --debug
             --allowedTools Task,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Bash
 
       - name: Conferir que a edição foi criada e buildar
