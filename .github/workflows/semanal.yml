@@ -1,0 +1,82 @@
+name: Edição semanal (Sinapse)
+
+# Gera a Sinapse aos domingos de manhã (e permite rodar à mão).
+on:
+  schedule:
+    - cron: "15 9 * * 0" # ~6h15 de domingo em Salvador (UTC-3). Pode atrasar.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Gerar a Sinapse com Claude Code
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Gere a edição SEMANAL ("Sinapse") desta semana do "Gabinete do Aruanã", seguindo o CLAUDE.md.
+            A data é a data atual no fuso America/Sao_Paulo (rode: TZ=America/Sao_Paulo date +%F).
+            Se conteudo/semanal/<DATA>/index.md já existir, NÃO gere de novo: diga que já existe e pare.
+            Fluxo (nesta ordem): use o subagente `cacador` para escrever conteudo/semanal/<DATA>/candidatos.md;
+            depois o `curador` para escolher 5 e escrever conteudo/semanal/<DATA>/artigos.md; depois o
+            `editor` para revisar, montar conteudo/semanal/<DATA>/index.md e atualizar conteudo/historico/semanal.md.
+            NÃO faça git e NÃO rode o build: o workflow cuida do commit, do build e do deploy.
+          claude_args: |
+            --max-turns 60
+            --allowedTools Task,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Bash
+
+      - name: Conferir que a Sinapse foi criada e buildar
+        run: |
+          DATA=$(TZ=America/Sao_Paulo date +%F)
+          if [ ! -f "conteudo/semanal/$DATA/index.md" ]; then
+            echo "::error::Sinapse $DATA não foi criada."
+            exit 1
+          fi
+          npm run build
+        env:
+          SITE_BASE: /gabinete-do-aruana/
+          SITE_URL: https://fntsz.github.io
+
+      - name: Commit da edição
+        run: |
+          DATA=$(TZ=America/Sao_Paulo date +%F)
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add conteudo/
+          if git diff --cached --quiet; then
+            echo "Nada novo para commitar."
+          else
+            git commit -m "edição semanal $DATA"
+            git push
+          fi
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    needs: gerar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

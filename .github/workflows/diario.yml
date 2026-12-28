@@ -1,0 +1,83 @@
+name: Edição diária
+
+# Gera a edição diária de manhã cedo (e permite rodar à mão).
+on:
+  schedule:
+    - cron: "15 8 * * *" # ~5h15 em Salvador (UTC-3). Pode atrasar — é esperado.
+  workflow_dispatch:
+
+permissions:
+  contents: write # commit da edição
+  pages: write # publicar
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Gerar a edição diária com Claude Code
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Gere a edição DIÁRIA de hoje do "Gabinete do Aruanã", seguindo o CLAUDE.md.
+            A data é a data atual no fuso America/Sao_Paulo (rode: TZ=America/Sao_Paulo date +%F).
+            Se conteudo/diario/<DATA>/index.md já existir, NÃO gere de novo: apenas diga que já existe e pare.
+            Fluxo: use os subagentes `medicina-diaria`, `mundo-diario` e `bichos-diarios` para escrever
+            conteudo/diario/<DATA>/medicina.md, mundo.md e bichos.md (o bichos baixa imagens de licença
+            livre para public/bichos/ quando houver, com crédito). Depois use o subagente `editor` para
+            revisar, montar conteudo/diario/<DATA>/index.md e atualizar conteudo/historico/.
+            NÃO faça git e NÃO rode o build: o workflow cuida do commit, do build e do deploy.
+          claude_args: |
+            --max-turns 60
+            --allowedTools Task,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Bash
+
+      - name: Conferir que a edição foi criada e buildar
+        run: |
+          DATA=$(TZ=America/Sao_Paulo date +%F)
+          if [ ! -f "conteudo/diario/$DATA/index.md" ]; then
+            echo "::error::Edição diária $DATA não foi criada."
+            exit 1
+          fi
+          npm run build
+        env:
+          SITE_BASE: /gabinete-do-aruana/
+          SITE_URL: https://fntsz.github.io
+
+      - name: Commit da edição (apenas conteúdo e imagens)
+        run: |
+          DATA=$(TZ=America/Sao_Paulo date +%F)
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add conteudo/ public/bichos/
+          if git diff --cached --quiet; then
+            echo "Nada novo para commitar."
+          else
+            git commit -m "edição diária $DATA"
+            git push
+          fi
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    needs: gerar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
