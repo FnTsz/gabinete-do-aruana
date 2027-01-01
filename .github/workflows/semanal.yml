@@ -64,16 +64,20 @@ jobs:
           SITE_URL: https://fntsz.github.io
 
       - name: Commit da edição
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           DATA=$(TZ=America/Sao_Paulo date +%F)
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          # A claude-code-action reescreve a auth do git; reaponta para o token do Actions.
+          git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git add conteudo/
           if git diff --cached --quiet; then
             echo "Nada novo para commitar."
           else
             git commit -m "edição semanal $DATA"
-            git push
+            git push origin HEAD:main
           fi
 
       - uses: actions/upload-pages-artifact@v3
