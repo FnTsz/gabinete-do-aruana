@@ -520,7 +520,7 @@ main { padding: var(--esp-6) 0 var(--esp-8); }
   font-weight: var(--peso-forte); color: var(--acento-tipo);
   background: var(--chip-tipo); padding: 2px 6px; border-radius: var(--raio-pill);
 }
-.carta-num { font-size: 0.6rem; color: var(--cor-texto-3); }
+.carta-num { font-size: 0.6rem; color: var(--cor-texto-3); white-space: nowrap; }
 
 .carta-moldura {
   aspect-ratio: 1 / 1; border-radius: var(--raio-2); overflow: hidden;
@@ -538,13 +538,19 @@ main { padding: var(--esp-6) 0 var(--esp-8); }
   color: var(--cor-texto-3); font-style: italic;
 }
 
+/* Nome reserva sempre 2 linhas; científico sempre 1 — para todas as cartas
+   terem exatamente a mesma altura, independentemente do texto. */
 .carta-nome {
   font-size: var(--txt-t4); line-height: 1.15; margin: 0;
   font-weight: var(--peso-forte); letter-spacing: -0.01em;
+  display: -webkit-box; -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  min-height: calc(2 * 1.15em);
 }
 .carta-cientifico {
   font-style: italic; color: var(--cor-texto-2); font-size: var(--txt-legenda);
   margin: 2px 0 var(--esp-3);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
 .carta-rodape {
