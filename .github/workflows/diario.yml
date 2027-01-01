@@ -33,12 +33,24 @@ jobs:
           show_full_output: true
           prompt: |
             Gere a edição DIÁRIA de hoje do "Gabinete do Aruanã", seguindo o CLAUDE.md.
-            A data é a data atual no fuso America/Sao_Paulo (rode: TZ=America/Sao_Paulo date +%F).
-            Se conteudo/diario/<DATA>/index.md já existir, NÃO gere de novo: apenas diga que já existe e pare.
-            Fluxo: use os subagentes `medicina-diaria`, `mundo-diario` e `bichos-diarios` para escrever
-            conteudo/diario/<DATA>/medicina.md, mundo.md e bichos.md (o bichos baixa imagens de licença
-            livre para public/bichos/ quando houver, com crédito). Depois use o subagente `editor` para
-            revisar, montar conteudo/diario/<DATA>/index.md e atualizar conteudo/historico/.
+
+            IMPORTANTE: você está numa execução ÚNICA e automática, sem ninguém para continuar
+            depois. Trabalhe de forma SÍNCRONA: NÃO rode subagentes em segundo plano / em paralelo
+            e NÃO encerre sua resposta até a edição estar completa em disco. Espere cada subagente
+            TERMINAR antes de chamar o próximo.
+
+            Passos:
+            1. Descubra a data rodando: TZ=America/Sao_Paulo date +%F  (formato AAAA-MM-DD). Chame-a de DATA.
+            2. Se conteudo/diario/DATA/index.md JÁ existir, não gere de novo: diga que já existe e pare.
+            3. Caso contrário, chame os subagentes UM DE CADA VEZ, esperando cada um terminar:
+               a. `medicina-diaria`  -> conteudo/diario/DATA/medicina.md
+               b. `mundo-diario`     -> conteudo/diario/DATA/mundo.md
+               c. `bichos-diarios`   -> conteudo/diario/DATA/bichos.md (baixa imagens de licença livre
+                  para public/bichos/ quando houver, com crédito)
+            4. Depois que os TRÊS arquivos existirem, chame o subagente `editor` para revisar, montar
+               conteudo/diario/DATA/index.md e atualizar conteudo/historico/.
+            5. Antes de terminar, confirme (listando o arquivo) que conteudo/diario/DATA/index.md existe.
+               Se não existir, conserte você mesmo até existir.
             NÃO faça git e NÃO rode o build: o workflow cuida do commit, do build e do deploy.
           claude_args: |
             --max-turns 120
