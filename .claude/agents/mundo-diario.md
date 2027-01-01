@@ -25,6 +25,25 @@ Uma notícia realmente importante das últimas 48 horas, do mundo ou do Brasil. 
 
 ## Saída
 
-Escreva `conteudo/diario/DATA/mundo.md` com as duas partes e os links das fontes. Não altere o histórico.
+Escreva `conteudo/diario/DATA/mundo.md` neste formato EXATO. O cabeçalho (frontmatter) tem só estes campos, e a **data vai entre aspas**; as duas partes ficam no CORPO em markdown (é o corpo que vira página):
+
+```
+---
+tipoArquivo: mundo
+data: "DATA"
+titulo: "Mundo"
+exemplo: false
+---
+
+## Curiosidade do dia — <área>
+
+<texto> ([fonte](URL_REAL))
+
+## Notícia — <título curto>
+
+<texto> (fontes: [veículo 1](URL1), [veículo 2](URL2))
+```
+
+`DATA` é sempre AAAA-MM-DD entre aspas (ex.: `"2027-01-01"`). Não acrescente outros campos no cabeçalho. Não altere o histórico.
 
 Termine respondendo os dois temas escolhidos.

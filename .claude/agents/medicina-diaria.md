@@ -27,6 +27,35 @@ Nível de 4º ano: use os termos técnicos e não explique o básico. Se o mecan
 
 ## Saída
 
-Escreva `conteudo/diario/DATA/medicina.md` com as duas partes e os links das fontes de cada uma. Não altere o histórico.
+Escreva `conteudo/diario/DATA/medicina.md` neste formato EXATO. O cabeçalho (frontmatter) tem só estes campos, e a **data vai entre aspas**; as duas partes ficam no CORPO em markdown (é o corpo que vira página no site):
+
+```
+---
+tipoArquivo: medicina
+data: "DATA"
+titulo: "Medicina"
+exemplo: false
+---
+
+## Notícia de medicina — <título curto>
+
+<texto da notícia> ([fonte](URL_REAL))
+
+## Curiosidade médica — <tema>
+
+**A curiosidade:** ...
+
+**Contexto:** ...
+
+**Fisiopatologia:** A → B → C ...
+
+**Na prática:** ...
+
+<mnemônico, se houver>
+
+[Fonte](URL_REAL)
+```
+
+`DATA` é sempre AAAA-MM-DD entre aspas (ex.: `"2027-01-01"`). Não acrescente outros campos no cabeçalho. Não altere o histórico.
 
 Termine respondendo os dois temas escolhidos.

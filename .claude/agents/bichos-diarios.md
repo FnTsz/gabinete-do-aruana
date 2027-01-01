@@ -54,6 +54,51 @@ Commons, CC ou domínio público), com o **crédito visível** (autor e licença
 
 ## Saída
 
-Escreva `conteudo/diario/DATA/bichos.md` com as três fichas e os links das fontes. Não altere o histórico.
+Escreva `conteudo/diario/DATA/bichos.md` com as três fichas no cabeçalho (frontmatter), neste formato EXATO. A **data vai entre aspas**; as fichas são um array `fichas`:
+
+```
+---
+tipoArquivo: bichos
+data: "DATA"
+titulo: "Fichas de hoje"
+exemplo: false
+fichas:
+  - tipo: animal            # animal | peixe | dino
+    nomePopular: "..."
+    nomeCientifico: "..."
+    classificacao: "Classe · Ordem · Família"
+    tamanho: "..."
+    escalaPct: 40           # 0–100
+    escalaRef: "em relação a X (referência cotidiana)"
+    peso: "..."
+    ondeVive: "..."         # no dino, use para 'fósseis encontrados em'
+    habitat: "..."
+    oQueCome: "..."
+    comportamento: "..."
+    expectativaVida: "..."  # no dino pode omitir
+    ameacas: "..."
+    curiosidade: "..."
+    iucn:                   # SÓ animal/peixe (omita no dino)
+      sigla: "LC"
+      nivel: "pouco"        # pouco | ameaca | critico
+      texto: "pouco preocupante"
+    periodo: "..."          # SÓ dino (omita iucn)
+    imagem:                 # omita o bloco se não houver licença livre
+      src: "/bichos/<slug>.jpg"
+      alt: "..."
+      credito: "Foto: AUTOR · LICENÇA · via Wikimedia Commons"
+  - tipo: peixe
+    ...
+  - tipo: dino
+    ...
+---
+
+As três fichas de hoje: <nome1>, <nome2> e <nome3>. Fontes:
+- <nome1>: <link>
+- <nome2>: <link>
+- <nome3>: <link>
+```
+
+`DATA` é sempre AAAA-MM-DD entre aspas. O YAML precisa ser válido: ponha entre aspas qualquer texto com dois-pontos. `nivel` deve combinar com a sigla IUCN (LC/NT→pouco, VU/EN→ameaca, CR→critico). Não altere o histórico.
 
 Termine respondendo os três nomes.

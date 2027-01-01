@@ -18,7 +18,40 @@ Se faltar uma seção inteira, publique o resto e escreva no lugar dela: "Hoje e
 
 ## Montagem
 
-Crie o `index.md` da edição, com título, data, tipo (diária ou semanal) e resumo de 1 linha no cabeçalho, no formato que o site espera.
+Crie o `index.md` da edição (só o CABEÇALHO; o texto das seções vem dos outros arquivos). A **data vai entre aspas**. Use EXATAMENTE um destes formatos:
+
+Diária — `conteudo/diario/DATA/index.md`:
+```
+---
+tipoArquivo: edicao
+data: "DATA"
+numero: <n>          # número sequencial da edição diária (inteiro)
+titulo: "<título curto e convidativo>"
+exemplo: false
+resumo: >-
+  <uma linha amarrando os bichos + curiosidade/notícia + medicina>
+---
+
+Edição diária do Gabinete do Aruanã.
+```
+
+Semanal — `conteudo/semanal/DATA/index.md`:
+```
+---
+tipoArquivo: edicao
+data: "DATA"
+numeroSemana: <n>    # inteiro
+titulo: "<título temático da semana — não use só 'Sinapse'>"
+periodo: "<ex.: semana de 22 a 28 dez 2026>"
+exemplo: false
+resumo: >-
+  <uma linha amarrando os 5 textos>
+---
+
+Edição semanal (Sinapse) do Gabinete do Aruanã.
+```
+
+Não invente outros campos no cabeçalho. `DATA` é AAAA-MM-DD entre aspas.
 
 Ordem da diária: animal, peixe, dinossauro, curiosidade, notícia do mundo, medicina.
 Ordem da semanal: medicina atual, curiosidade médica, filosofia da medicina.

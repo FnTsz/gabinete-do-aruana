@@ -36,6 +36,36 @@ Se só o resumo do artigo estava disponível, escreva "Li só o resumo" no texto
 
 ## Saída
 
-Escreva `conteudo/semanal/DATA/artigos.md` com os 5 textos. Cada um traz título em português, título original, revista, data, tipo de estudo e link.
+Escreva `conteudo/semanal/DATA/artigos.md` com os 5 textos no cabeçalho (frontmatter), neste formato EXATO. A **data vai entre aspas**; `categoria` só pode ser `medicina-atual`, `curiosidade-medica` ou `filosofia-medicina`; o `corpo` usa bloco literal `|` com parágrafos separados por uma linha em branco:
+
+```
+---
+tipoArquivo: artigos
+data: "DATA"
+titulo: "Sinapse"
+exemplo: false
+textos:
+  - titulo: "<título em português>"
+    categoria: "medicina-atual"
+    tituloOriginal: "<título original>"
+    veiculo: "<revista/fonte>"
+    dataPub: "<data de publicação>"
+    tipoEstudo: "<tipo de estudo/verbete>"
+    tempoLeitura: "<ex.: 6 min>"
+    resumo: "<1 frase>"
+    fonte: "<URL real>"
+    corpo: |
+      <parágrafo 1>
+
+      <parágrafo 2>
+  - titulo: "..."
+    categoria: "curiosidade-medica"
+    ...
+---
+
+Sinapse de DATA. Cinco textos escolhidos pelo curador.
+```
+
+`DATA` é AAAA-MM-DD entre aspas. YAML válido: ponha entre aspas textos com dois-pontos e escape aspas internas. São 5 itens no array (3 medicina-atual, 1 curiosidade-medica, 1 filosofia-medicina).
 
 Termine respondendo os 5 escolhidos e o motivo de cada um em uma linha.
