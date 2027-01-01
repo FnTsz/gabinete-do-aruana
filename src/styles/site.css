@@ -491,7 +491,9 @@ main { padding: var(--esp-6) 0 var(--esp-8); }
 
 .cartas-grade {
   display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--esp-4);
+  grid-auto-rows: 1fr; /* todas as linhas com a mesma altura */
 }
+.cartas-grade .carta { height: 100%; } /* cada carta preenche a linha => todas iguais */
 @media (min-width: 560px) { .cartas-grade { grid-template-columns: repeat(3, 1fr); } }
 @media (min-width: 880px) { .cartas-grade { grid-template-columns: repeat(4, 1fr); } }
 
