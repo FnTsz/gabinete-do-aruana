@@ -1,61 +1,103 @@
 ---
-// Aba "Fichas": todas as fichas de bicho já publicadas, agrupadas por edição
-// (data e número), da mais recente para a mais antiga. Deriva das edições
-// diárias — então toda edição nova entra aqui automaticamente.
+// Aba "Fichas": coleção de cartinhas de todas as fichas já publicadas, com
+// abas de filtro por tipo (animal, peixe, dinossauro). Deriva das edições
+// diárias — toda edição nova entra aqui sozinha.
 import Base from "../layouts/Base.astro";
-import Ficha from "../components/Ficha.astro";
+import FichaCard from "../components/FichaCard.astro";
 import { edicoesDiarias, fichasDe } from "../lib/conteudo";
-import { dataLonga } from "../lib/site";
 
 const diarias = await edicoesDiarias();
 
-const grupos: { data: string; numero?: number; fichas: any[] }[] = [];
+// Lista achatada: cada carta com sua data e número, da mais recente p/ a mais
+// antiga; dentro da mesma data, na ordem animal, peixe, dino.
+const ordemTipo = { animal: 0, peixe: 1, dino: 2 } as const;
+const cartas: { ficha: any; data: string; numero?: number }[] = [];
 for (const e of diarias) {
   const fichas = await fichasDe(e.data.data);
-  if (fichas.length > 0) {
-    grupos.push({ data: e.data.data, numero: e.data.numero, fichas });
-  }
+  fichas
+    .slice()
+    .sort((a, b) => ordemTipo[a.tipo] - ordemTipo[b.tipo])
+    .forEach((f) => cartas.push({ ficha: f, data: e.data.data, numero: e.data.numero }));
 }
 
-const totalFichas = grupos.reduce((n, g) => n + g.fichas.length, 0);
+const conta = (t: string) => cartas.filter((c) => c.ficha.tipo === t).length;
+const abas = [
+  { chave: "todos", rotulo: "Todos", n: cartas.length },
+  { chave: "animal", rotulo: "Animais", n: conta("animal") },
+  { chave: "peixe", rotulo: "Peixes", n: conta("peixe") },
+  { chave: "dino", rotulo: "Dinossauros", n: conta("dino") },
+];
 ---
 
 <Base
   titulo="Fichas"
-  descricao="Todas as fichas de bicho do Gabinete do Aruanã, por data e número."
+  descricao="Coleção de fichas de bicho do Gabinete do Aruanã, por data e número."
   secao="fichas"
 >
   <h1 class="pagina-titulo">Fichas de bicho</h1>
   <p style="color:var(--cor-texto-2);max-width:var(--medida-leitura)">
-    Todas as {totalFichas} fichas já publicadas — animal, peixe e dinossauro de
-    cada edição —, da mais recente para a mais antiga.
+    A coleção completa — uma cartinha por bicho, da mais recente para a mais
+    antiga. Toque numa carta para abrir a ficha inteira.
   </p>
 
   {
-    grupos.length > 0 ? (
-      grupos.map((g) => (
-        <section class="secao" aria-label={`Fichas de ${g.data}`}>
-          <div class="secao-rotulo">
-            <span class="versalete">
-              {g.numero ? `Nº ${g.numero} · ` : ""}
-              {dataLonga(g.data)}
-            </span>
-          </div>
-          <div class="fichas-grade">
-            {g.fichas.map((f, i) => (
-              <Ficha
-                ficha={f}
-                numero={g.numero}
-                data={g.data}
-                id={`ficha-${g.data}-${f.tipo}`}
-                primeira={i === 0}
-              />
-            ))}
-          </div>
-        </section>
-      ))
+    cartas.length > 0 ? (
+      <>
+        <div class="abas-fichas" role="tablist" aria-label="Filtrar por tipo">
+          {abas.map((a, i) => (
+            <button
+              class:list={["aba-btn", i === 0 && "aba-ativa"]}
+              type="button"
+              data-filtro={a.chave}
+              aria-pressed={i === 0 ? "true" : "false"}
+            >
+              {a.rotulo} <span class="aba-n">{a.n}</span>
+            </button>
+          ))}
+        </div>
+
+        <div class="cartas-grade" id="cartasGrade">
+          {cartas.map((c) => (
+            <FichaCard ficha={c.ficha} numero={c.numero} data={c.data} />
+          ))}
+        </div>
+        <p class="arquivo-vazio" id="cartasVazio" hidden>
+          Nenhuma ficha desse tipo ainda.
+        </p>
+      </>
     ) : (
       <p class="arquivo-vazio">Ainda não há fichas publicadas.</p>
     )
   }
+
+  <script is:inline>
+    (function () {
+      var botoes = Array.prototype.slice.call(document.querySelectorAll(".aba-btn"));
+      var cartas = Array.prototype.slice.call(document.querySelectorAll(".carta"));
+      var vazio = document.getElementById("cartasVazio");
+      if (!botoes.length) return;
+
+      function aplicar(filtro) {
+        var visiveis = 0;
+        cartas.forEach(function (c) {
+          var ok = filtro === "todos" || c.getAttribute("data-tipo") === filtro;
+          c.hidden = !ok;
+          if (ok) visiveis++;
+        });
+        if (vazio) vazio.hidden = visiveis !== 0;
+      }
+
+      botoes.forEach(function (b) {
+        b.addEventListener("click", function () {
+          botoes.forEach(function (o) {
+            o.classList.remove("aba-ativa");
+            o.setAttribute("aria-pressed", "false");
+          });
+          b.classList.add("aba-ativa");
+          b.setAttribute("aria-pressed", "true");
+          aplicar(b.getAttribute("data-filtro"));
+        });
+      });
+    })();
+  </script>
 </Base>

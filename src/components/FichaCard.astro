@@ -1,0 +1,69 @@
+---
+// Versão compacta da ficha, em formato de "cartinha" colecionável, usada na
+// aba Fichas. Clicar abre a ficha completa na página da edição.
+import { rotuloTipo, dataCurta, href } from "../lib/site";
+
+interface Ficha {
+  tipo: "animal" | "peixe" | "dino";
+  nomePopular: string;
+  nomeCientifico: string;
+  tamanho: string;
+  iucn?: { sigla: string; nivel: "pouco" | "ameaca" | "critico"; texto: string };
+  periodo?: string;
+  imagem?: { src: string; alt: string; credito: string };
+}
+
+interface Props {
+  ficha: Ficha;
+  numero?: number;
+  data: string;
+}
+
+const { ficha, numero, data } = Astro.props;
+const ehDino = ficha.tipo === "dino";
+const imgSrc = ficha.imagem
+  ? ficha.imagem.src.startsWith("/")
+    ? href(ficha.imagem.src)
+    : ficha.imagem.src
+  : undefined;
+const destino = `${href("/diario/" + data)}#ficha-${ficha.tipo}`;
+---
+
+<a
+  class:list={["carta", `carta--${ficha.tipo}`]}
+  data-tipo={ficha.tipo}
+  href={destino}
+>
+  <div class="carta-moldura">
+    {
+      ficha.imagem ? (
+        <img class="carta-img" src={imgSrc} alt={ficha.imagem.alt} loading="lazy" />
+      ) : (
+        <span class="carta-sem-img">sem foto</span>
+      )
+    }
+  </div>
+
+  <div class="carta-topo">
+    <span class="carta-tipo">{rotuloTipo[ficha.tipo]}</span>
+    <span class="carta-num mono">
+      {numero ? `Nº ${numero} · ` : ""}{dataCurta(data)}
+    </span>
+  </div>
+
+  <h3 class="carta-nome">{ficha.nomePopular}</h3>
+  <p class="carta-cientifico">{ficha.nomeCientifico}</p>
+
+  <div class="carta-rodape">
+    <span class="carta-tamanho mono">{ficha.tamanho}</span>
+    {
+      ehDino && ficha.periodo ? (
+        <span class="carta-selo carta-periodo">{ficha.periodo.split("·")[0].trim()}</span>
+      ) : ficha.iucn ? (
+        <span class:list={["carta-selo", `status--${ficha.iucn.nivel}`]}>
+          IUCN {ficha.iucn.sigla}
+        </span>
+      ) : null
+    }
+  </div>
+</a>
