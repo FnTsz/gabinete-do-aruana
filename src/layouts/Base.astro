@@ -8,7 +8,7 @@ interface Props {
   titulo: string;
   descricao?: string;
   /** Qual item da navegação fica marcado como atual. */
-  secao?: "inicio" | "diario" | "semanal" | "arquivo";
+  secao?: "inicio" | "diario" | "semanal" | "fichas" | "arquivo";
   /** Data da última edição diária, para o subtítulo da marca. */
   dataTopo?: string;
 }
@@ -16,6 +16,7 @@ interface Props {
 const { titulo, descricao, secao, dataTopo } = Astro.props;
 const nav: { chave: Props["secao"]; rotulo: string; caminho: string }[] = [
   { chave: "inicio", rotulo: "Início", caminho: "/" },
+  { chave: "fichas", rotulo: "Fichas", caminho: "/fichas" },
   { chave: "arquivo", rotulo: "Arquivo", caminho: "/arquivo" },
 ];
 ---

@@ -1,0 +1,61 @@
+---
+// Aba "Fichas": todas as fichas de bicho já publicadas, agrupadas por edição
+// (data e número), da mais recente para a mais antiga. Deriva das edições
+// diárias — então toda edição nova entra aqui automaticamente.
+import Base from "../layouts/Base.astro";
+import Ficha from "../components/Ficha.astro";
+import { edicoesDiarias, fichasDe } from "../lib/conteudo";
+import { dataLonga } from "../lib/site";
+
+const diarias = await edicoesDiarias();
+
+const grupos: { data: string; numero?: number; fichas: any[] }[] = [];
+for (const e of diarias) {
+  const fichas = await fichasDe(e.data.data);
+  if (fichas.length > 0) {
+    grupos.push({ data: e.data.data, numero: e.data.numero, fichas });
+  }
+}
+
+const totalFichas = grupos.reduce((n, g) => n + g.fichas.length, 0);
+---
+
+<Base
+  titulo="Fichas"
+  descricao="Todas as fichas de bicho do Gabinete do Aruanã, por data e número."
+  secao="fichas"
+>
+  <h1 class="pagina-titulo">Fichas de bicho</h1>
+  <p style="color:var(--cor-texto-2);max-width:var(--medida-leitura)">
+    Todas as {totalFichas} fichas já publicadas — animal, peixe e dinossauro de
+    cada edição —, da mais recente para a mais antiga.
+  </p>
+
+  {
+    grupos.length > 0 ? (
+      grupos.map((g) => (
+        <section class="secao" aria-label={`Fichas de ${g.data}`}>
+          <div class="secao-rotulo">
+            <span class="versalete">
+              {g.numero ? `Nº ${g.numero} · ` : ""}
+              {dataLonga(g.data)}
+            </span>
+          </div>
+          <div class="fichas-grade">
+            {g.fichas.map((f, i) => (
+              <Ficha
+                ficha={f}
+                numero={g.numero}
+                data={g.data}
+                id={`ficha-${g.data}-${f.tipo}`}
+                primeira={i === 0}
+              />
+            ))}
+          </div>
+        </section>
+      ))
+    ) : (
+      <p class="arquivo-vazio">Ainda não há fichas publicadas.</p>
+    )
+  }
+</Base>
