@@ -58,7 +58,7 @@ const destino = `${href("/diario/" + data)}#ficha-${ficha.tipo}`;
     <span class="carta-tamanho mono">{ficha.tamanho}</span>
     {
       ehDino && ficha.periodo ? (
-        <span class="carta-selo carta-periodo">{ficha.periodo.split("·")[0].trim()}</span>
+        <span class="carta-selo carta-periodo">{ficha.periodo.split(/[·,]/)[0].trim()}</span>
       ) : ficha.iucn ? (
         <span class:list={["carta-selo", `status--${ficha.iucn.nivel}`]}>
           IUCN {ficha.iucn.sigla}

@@ -525,10 +525,9 @@ main { padding: var(--esp-6) 0 var(--esp-8); }
 .carta-num { font-size: 0.6rem; color: var(--cor-texto-3); white-space: nowrap; }
 
 .carta-moldura {
-  aspect-ratio: 1 / 1; border-radius: var(--raio-2); overflow: hidden;
+  height: 150px; /* altura fixa: nenhuma imagem consegue esticar o card */
+  border-radius: var(--raio-2); overflow: hidden;
   background: var(--cor-superficie-2); margin-bottom: var(--esp-3);
-  display: flex; align-items: center; justify-content: center;
-  padding: var(--esp-2);
 }
 /* Quadro fixo: a imagem preenche o quadrado e a foto inteira é encaixada
    dentro (contain). Com height 100% a imagem NUNCA estica o card. */
@@ -564,10 +563,13 @@ main { padding: var(--esp-6) 0 var(--esp-8); }
 .carta-tamanho {
   font-size: var(--txt-legenda); color: var(--cor-texto);
   font-weight: var(--peso-medio);
+  /* texto longo encolhe com reticências em vez de empurrar/vazar a carta */
+  min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .carta-selo {
   font-family: var(--fonte-interface); font-size: 0.66rem;
   font-weight: var(--peso-semi); padding: 2px 7px; border-radius: var(--raio-pill);
   border: 1.5px solid currentColor; white-space: nowrap;
+  flex-shrink: 0; /* selo mantém o tamanho; quem cede é o texto de tamanho */
 }
 .carta-periodo { color: var(--tipo-dino-acento); }
